@@ -154,6 +154,7 @@
     /* Videofläche hinter dem Bild — im Hellmodus bewusst dunkel, ein weißer
        Rahmen um ein Video blendet. */
     --video-bg:         #111827;
+    --video-text:       #ffffff;
 
     /* Code / pre */
     --pre-bg:           #f8f9fa;
@@ -291,6 +292,7 @@
     --search-hl-color: #86efac;
 
     --video-bg:        #000000;
+    --video-text:      #ffffff;
 
     --pre-bg:          #22222e;
     --code-bg:         #1e1e2e;
@@ -9299,4 +9301,90 @@ button.tag:focus-visible {
     width: 100%;
     border: 0;
     background: var(--bg-app);
+}
+
+/* === Videoanruf === */
+.anruf-start-form { margin: 0; }
+.anruf-ton[hidden] { display: none; }
+
+.anruf-popup { max-width: min(420px, calc(100vw - 32px)); }
+.anruf-popup-info { color: var(--t3); font-size: var(--fs-sm); }
+
+.anruf-seite {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: var(--content-max);
+    padding: 20px 24px 32px;
+}
+.anruf-karte {
+    max-width: 640px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--bg-card);
+}
+.anruf-karte h2,
+.anruf-kopf h2 { margin: 0 0 8px; font-size: var(--fs-md); }
+.anruf-kopf h2 { margin-bottom: 4px; }
+
+.anruf-raum { display: flex; flex-direction: column; gap: 12px; }
+.anruf-kacheln {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 12px;
+}
+.anruf-kachel {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--video-bg);
+}
+.anruf-kachel video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.anruf-kachel-ich video { transform: scaleX(-1); }
+.anruf-kachel-name {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 2px 8px;
+    border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--video-bg) 65%, transparent);
+    color: var(--video-text);
+    font-size: var(--fs-xs);
+}
+.anruf-audio { display: none; }
+
+.anruf-hinweis {
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    background: var(--bg-card);
+    color: var(--t2);
+}
+.anruf-leiste {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+    background: var(--bg-app);
+}
+.anruf-geraet .anruf-icon-aus { display: none; }
+.anruf-geraet[aria-pressed="false"] .anruf-icon-an { display: none; }
+.anruf-geraet[aria-pressed="false"] .anruf-icon-aus { display: inline; }
+
+@media (pointer: coarse) {
+    .anruf-leiste .btn { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+    .anruf-seite { padding: 16px; }
 }

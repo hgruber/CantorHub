@@ -1,0 +1,25 @@
+== Videoanruf ==
+Mit '''Anruf''' in der Seitenleiste rufst Du alle Mitglieder an, die das Portal gerade geöffnet haben. Ein Klick genügt: Wer einen Portal-Tab offen hat, bekommt einen Klingelton und ein Fenster mit '''Annehmen''' und '''Ablehnen'''.
+
+=== Einen Anruf starten ===
+# Tippe in der Seitenleiste auf {symbol:anruf} '''Anruf'''.
+# Erlaube dem Browser den Zugriff auf Mikrofon und Kamera, wenn Du gefragt wirst. Das Mikrofon ist zu Beginn an, die Kamera aus.
+# Warte, bis andere annehmen. Wer annimmt, landet im selben Raum und sieht und hört die anderen.
+
+% Es gibt immer nur einen Anruf gleichzeitig. Wer während eines Anrufs auf '''Anruf''' tippt, kommt in den laufenden Anruf.
+
+=== Einen Anruf annehmen ===
+Klingelt es, erscheint ein Fenster mit dem Namen der anrufenden Person. Tippe auf '''Annehmen''', um mitzumachen, oder auf '''Ablehnen'''. Mit der Esc-Taste schiebst Du den Anruf nur auf — über '''Anruf''' in der Seitenleiste kannst Du später trotzdem beitreten.
+
+Der Klingelton ist nur ein Hinweis. Wenn Dein Browser den Ton noch nicht erlaubt, siehst Du das Fenster trotzdem.
+
+=== Im Anruf ===
+* {symbol:mikrofon} '''Mikrofon''' schaltet Dein Mikrofon stumm und wieder an.
+* {symbol:kamera} '''Kamera''' schaltet Dein Bild ein und aus.
+* {symbol:auflegen} '''Verlassen''' beendet Deine Teilnahme. Der Anruf läuft für die anderen weiter.
+* Wer den Anruf gestartet hat, sieht zusätzlich '''Anruf beenden'''. Das beendet den Anruf für alle.
+
+Dein eigenes Bild ist gespiegelt, damit es sich wie ein Spiegel anfühlt. Die Namen stehen unten links in den Bildern.
+
+=== Datenschutz ===
+Bild und Ton werden nur an die Teilnehmer und an den Medien-Server des Vereins übertragen. Kamera und Mikrofon schaltest Du selbst ein, und der Anruf wird nicht aufgezeichnet.

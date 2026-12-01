@@ -175,3 +175,4 @@ missing from the page. The Django default rights that are not listed (e.g. `add_
 | Tags „Mitglied" and „DSGVO" | admission, `/intern/aufgaben/` | the privacy gate for access without membership (`middleware.py`) — see `docs/members.md` |
 | Group „Vorstand" (by name) | `/intern/aufgaben/` | the contact list on `/datenschutz/` (`views/auth.py` · `datenschutz`) |
 | Own record | — | every member edits their own profile and answers their own `Zusage` without any right |
+| Video calls („Anruf“) | code only (`views/anruf.py`) | every active account may start, join, decline and leave a single running call; ending it for everyone needs being the starter or a superuser. No right is granted through `/intern/gruppen/`; the privacy gate applies as everywhere under `/intern/` — see `docs/video.md` |

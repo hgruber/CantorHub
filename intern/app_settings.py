@@ -218,6 +218,30 @@ def get_config_list(key, default=""):
     return [teil.strip() for teil in str(raw).split(",") if teil.strip()]
 
 
+def get_video_zugang():
+    """Zugang zum externen LiveKit-Dienst als ``(url, api_key, api_secret)``.
+
+    ``None``, solange die Funktion aus ist oder einer der drei Werte fehlt bzw.
+    die Adresse kein WebSocket-Schema trägt. Nur ein vollständiger Zugang lässt
+    Sidebar-Button, Popup und Token-Endpunkt entstehen; eine halb ausgefüllte
+    Konfiguration zeigt also keinen toten Button.
+    """
+    if not get_config_bool("VIDEO_AKTIV", False):
+        return None
+    from intern.livekit import websocket_url
+
+    url = websocket_url(get_config("VIDEO_URL", ""))
+    key = (get_config("VIDEO_API_KEY", "") or "").strip()
+    secret = (get_config("VIDEO_API_SECRET", "") or "").strip()
+    if not (url and key and secret):
+        return None
+    return (url, key, secret)
+
+
+def is_video_configured():
+    return get_video_zugang() is not None
+
+
 def is_email_configured():
     return bool(get_config("EMAIL_HOST"))
 

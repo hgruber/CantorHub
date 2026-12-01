@@ -9332,3 +9332,440 @@ class MailvorschauTest(SimpleTestCase):
         self.assertIn("Hallo Anna", html)
         self.assertIn("anna.beispiel", html)
         self.assertNotIn("{vorname}", html)
+
+
+# ── Videoanruf ────────────────────────────────────────────────────────────────
+
+
+class LiveKitZugangstokenTest(SimpleTestCase):
+    """Das HS256-Token, mit dem ein Mitglied genau einem Raum beitritt."""
+
+    def _dekodieren(self, teil):
+        import base64
+        import json
+
+        roh = teil + "=" * (-len(teil) % 4)
+        return json.loads(base64.urlsafe_b64decode(roh).decode("utf-8"))
+
+    def _token(self, **abweichungen):
+        from intern import livekit
+
+        werte = dict(
+            api_key="key",
+            api_secret="secret",
+            raum="anruf-123",
+            identitaet="u7",
+            name="Jörg Muster",
+            jetzt=1_000_000,
+        )
+        werte.update(abweichungen)
+        return livekit.zugangstoken(**werte)
+
+    def test_kopf_und_ansprueche(self):
+        token = self._token()
+        kopf, nutz, sig = token.split(".")
+        self.assertEqual(self._dekodieren(kopf), {"alg": "HS256", "typ": "JWT"})
+        daten = self._dekodieren(nutz)
+        self.assertEqual(daten["iss"], "key")
+        self.assertEqual(daten["sub"], "u7")
+        self.assertEqual(daten["name"], "Jörg Muster")
+        self.assertEqual(daten["iat"], 1_000_000)
+        self.assertEqual(daten["nbf"], 999_990)
+        self.assertEqual(daten["exp"], 1_000_000 + 7200)
+        self.assertEqual(daten["video"]["room"], "anruf-123")
+        self.assertTrue(daten["video"]["roomJoin"])
+        self.assertTrue(daten["video"]["canPublish"])
+        self.assertTrue(daten["video"]["canSubscribe"])
+        self.assertNotIn("roomAdmin", daten["video"])
+
+    def test_signatur_stimmt(self):
+        import base64
+        import hashlib
+        import hmac
+
+        token = self._token()
+        kopf, nutz, sig = token.split(".")
+        erwartet = base64.urlsafe_b64encode(
+            hmac.new(b"secret", f"{kopf}.{nutz}".encode("ascii"), hashlib.sha256).digest()
+        ).rstrip(b"=").decode("ascii")
+        self.assertEqual(sig, erwartet)
+        self.assertNotIn("secret", token)
+        self.assertNotIn("=", token)
+        self.assertNotIn("+", token)
+        self.assertNotIn("/", token)
+
+    def test_unvollstaendig_oder_ungueltig(self):
+        from intern import livekit
+
+        for feld in ("api_key", "api_secret", "raum", "identitaet"):
+            with self.assertRaises(ValueError, msg=feld):
+                self._token(**{feld: ""})
+        with self.assertRaises(ValueError):
+            self._token(ttl=0)
+        with self.assertRaises(ValueError):
+            self._token(ttl=-1)
+
+    def test_websocket_url(self):
+        from intern.livekit import websocket_url
+
+        self.assertEqual(websocket_url("https://media.example.org/"), "wss://media.example.org")
+        self.assertEqual(websocket_url("http://127.0.0.1:7880"), "ws://127.0.0.1:7880")
+        self.assertEqual(websocket_url("wss://media.example.org"), "wss://media.example.org")
+        self.assertEqual(websocket_url("ws://127.0.0.1:7880"), "ws://127.0.0.1:7880")
+        self.assertIsNone(websocket_url(""))
+        self.assertIsNone(websocket_url("ftp://media.example.org"))
+        self.assertIsNone(websocket_url("media.example.org"))
+
+
+class AnrufZustandTest(SimpleTestCase):
+    """Die reinen Regeln aus ``intern/anruf.py`` — ohne DB und ohne Uhr."""
+
+    START = datetime(2026, 1, 1, 12, 0, 0)
+
+    def _abgelaufen(self, sekunden, angenommen, gesehen_sekunden=None):
+        from intern.anruf import anruf_abgelaufen
+
+        jetzt = self.START + timedelta(seconds=sekunden)
+        gesehen = (
+            None
+            if gesehen_sekunden is None
+            else self.START + timedelta(seconds=gesehen_sekunden)
+        )
+        return anruf_abgelaufen(
+            gestartet_am=self.START,
+            jetzt=jetzt,
+            angenommen=angenommen,
+            juengstes_gesehen=gesehen,
+        )
+
+    def test_niemand_angenommen_klingelt_eine_minute(self):
+        self.assertFalse(self._abgelaufen(59, 0))
+        self.assertTrue(self._abgelaufen(60, 0))
+
+    def test_ein_frischer_teilnehmer_haelt_den_anruf(self):
+        # Der jüngste Ping zählt, nicht ein beliebiger: ein stiller Client darf
+        # die Konferenz nicht beenden.
+        self.assertFalse(self._abgelaufen(200, 3, gesehen_sekunden=100))
+        self.assertTrue(self._abgelaufen(221, 3, gesehen_sekunden=100))
+
+    def test_ohne_ping_ist_der_anruf_verwaist(self):
+        self.assertTrue(self._abgelaufen(10, 2, gesehen_sekunden=None))
+
+    def test_hoechstlaufzeit(self):
+        self.assertTrue(self._abgelaufen(6 * 3600, 1, gesehen_sekunden=6 * 3600 - 1))
+
+    def test_darf_beenden(self):
+        from intern.anruf import darf_beenden
+
+        self.assertTrue(darf_beenden(user_id=1, starter_id=1, ist_superuser=False))
+        self.assertTrue(darf_beenden(user_id=2, starter_id=1, ist_superuser=True))
+        self.assertFalse(darf_beenden(user_id=2, starter_id=1, ist_superuser=False))
+        self.assertFalse(darf_beenden(user_id=2, starter_id=None, ist_superuser=False))
+
+    def test_raumname(self):
+        from intern.anruf import raumname
+
+        self.assertEqual(raumname("abc-123"), "anruf-abc-123")
+
+    def test_klingelt_nur_ohne_zeile(self):
+        from intern.anruf import klingelt
+
+        self.assertTrue(klingelt(None))
+        self.assertFalse(klingelt("angenommen"))
+        self.assertFalse(klingelt("abgelehnt"))
+        self.assertFalse(klingelt("verlassen"))
+
+
+class AnrufKonfigurationTest(SimpleTestCase):
+    """Wann die Videokonferenz als eingerichtet gilt."""
+
+    VOLL = {
+        "VIDEO_URL": "https://media.example.org/",
+        "VIDEO_API_KEY": "key",
+        "VIDEO_API_SECRET": "secret",
+    }
+
+    def _zugang(self, aktiv, werte):
+        with mock.patch.object(app_settings, "get_config_bool", return_value=aktiv), \
+             mock.patch.object(
+                 app_settings,
+                 "get_config",
+                 side_effect=lambda key, default=None: werte.get(key, default),
+             ):
+            return app_settings.get_video_zugang()
+
+    def test_ausgeschaltet(self):
+        self.assertIsNone(self._zugang(False, self.VOLL))
+
+    def test_unvollstaendig(self):
+        self.assertIsNone(self._zugang(True, {"VIDEO_URL": "wss://x"}))
+        self.assertIsNone(
+            self._zugang(True, {"VIDEO_URL": "wss://x", "VIDEO_API_KEY": "key"})
+        )
+
+    def test_vollstaendig(self):
+        self.assertEqual(
+            self._zugang(True, self.VOLL),
+            ("wss://media.example.org", "key", "secret"),
+        )
+
+    def test_ungueltiges_schema(self):
+        self.assertIsNone(self._zugang(True, {**self.VOLL, "VIDEO_URL": "ftp://x"}))
+
+    def test_is_video_configured(self):
+        with mock.patch.object(app_settings, "get_config_bool", return_value=True), \
+             mock.patch.object(
+                 app_settings,
+                 "get_config",
+                 side_effect=lambda key, default=None: self.VOLL.get(key, default),
+             ):
+            self.assertTrue(app_settings.is_video_configured())
+
+
+class AnrufModellTest(SimpleTestCase):
+    """Der DB-Riegel für den einen aktiven Anruf und die Teilnehmer-Form."""
+
+    def test_aktiv_ist_unique_und_nullable(self):
+        from intern.models import Anruf
+
+        feld = Anruf._meta.get_field("aktiv")
+        self.assertTrue(feld.unique)
+        self.assertTrue(feld.null)
+        self.assertIsNone(feld.default)
+
+    def test_teilnehmer_constraints_und_status(self):
+        from intern.models import AnrufTeilnehmer
+
+        namen = {c.name for c in AnrufTeilnehmer._meta.constraints}
+        self.assertIn("uniq_anruf_teilnehmer", namen)
+        werte = {wert for wert, _ in AnrufTeilnehmer._meta.get_field("status").choices}
+        self.assertEqual(werte, {"angenommen", "abgelehnt", "verlassen"})
+
+
+class AnrufAnsichtTest(SimpleTestCase):
+    """Views ohne DB: Authentifizierung, Fehlercodes und der Status-JSON."""
+
+    def _nutzer(self, pk=1, superuser=False):
+        return SimpleNamespace(is_authenticated=True, is_superuser=superuser, pk=pk)
+
+    def _request(self, methode="get", daten=None):
+        from django.test import RequestFactory
+
+        request = getattr(RequestFactory(), methode)("/intern/anruf/x/", daten or {})
+        request.user = self._nutzer()
+        return request
+
+    def test_video_aus_ist_404(self):
+        from django.http import Http404
+        import intern.views.anruf as ansicht
+
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=None):
+            with self.assertRaises(Http404):
+                ansicht.anruf_status(self._request())
+
+    def test_anonym_leitet_zum_login(self):
+        from django.contrib.auth.models import AnonymousUser
+
+        import intern.views.anruf as ansicht
+
+        request = self._request()
+        request.user = AnonymousUser()
+        antwort = ansicht.anruf_status(request)
+        self.assertEqual(antwort.status_code, 302)
+        self.assertIn("/intern/login/", antwort.url)
+
+    def test_get_auf_post_endpunkt_ist_405(self):
+        import intern.views.anruf as ansicht
+
+        antwort = ansicht.anruf_annehmen(self._request())
+        self.assertEqual(antwort.status_code, 405)
+
+    def test_status_ohne_anruf(self):
+        import intern.views.anruf as ansicht
+
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_anruf", return_value=None):
+            antwort = ansicht.anruf_status(self._request())
+        self.assertEqual(antwort.status_code, 200)
+        import json
+
+        self.assertEqual(json.loads(antwort.content), {"aktiv": False})
+        self.assertIn("no-store", antwort["Cache-Control"])
+
+    def test_statusform_ohne_token(self):
+        import intern.views.anruf as ansicht
+
+        anruf = SimpleNamespace(pk=5, gestartet_von_id=1, gestartet_von="Anna", angenommen=3)
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
+             mock.patch.object(ansicht, "_eigener_status", return_value=None):
+            antwort = ansicht.anruf_status(self._request())
+        import json
+
+        daten = json.loads(antwort.content)
+        self.assertEqual(
+            daten,
+            {
+                "aktiv": True,
+                "anruf": {"id": 5, "starter": "Anna", "teilnehmer": 3},
+                "ich": None,
+            },
+        )
+        self.assertNotIn("token", daten)
+        self.assertNotIn("raum", daten)
+
+    def test_id_aus_post(self):
+        import intern.views.anruf as ansicht
+
+        self.assertIsNone(ansicht._id_aus_post(self._request("post")))
+        self.assertIsNone(ansicht._id_aus_post(self._request("post", {"anruf": "abc"})))
+        self.assertEqual(
+            ansicht._id_aus_post(self._request("post", {"anruf": "5"})), 5
+        )
+
+    def test_fremde_oder_fehlende_id(self):
+        import intern.views.anruf as ansicht
+
+        request = self._request("post", {})
+        anruf, fehler = ansicht._aktiven_mit_id(request, self.START)
+        self.assertIsNone(anruf)
+        self.assertEqual(fehler.status_code, 400)
+
+        request = self._request("post", {"anruf": "6"})
+        with mock.patch.object(
+            ansicht, "_aktiven_anruf", return_value=SimpleNamespace(pk=5)
+        ):
+            anruf, fehler = ansicht._aktiven_mit_id(request, self.START)
+        self.assertIsNone(anruf)
+        self.assertEqual(fehler.status_code, 410)
+
+    def test_beenden_nur_starter_oder_superuser(self):
+        import intern.views.anruf as ansicht
+
+        anruf = SimpleNamespace(pk=5, gestartet_von_id=99)
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_mit_id", return_value=(anruf, None)):
+            antwort = ansicht.anruf_beenden(self._request("post", {"anruf": "5"}))
+        self.assertEqual(antwort.status_code, 403)
+
+    def test_ping_nur_fuer_angenommene(self):
+        import intern.views.anruf as ansicht
+
+        anruf = SimpleNamespace(pk=5, gestartet_von_id=1)
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_mit_id", return_value=(anruf, None)), \
+             mock.patch.object(ansicht, "_eigener_status", return_value="abgelehnt"):
+            antwort = ansicht.anruf_ping(self._request("post", {"anruf": "5"}))
+        self.assertEqual(antwort.status_code, 409)
+
+    def test_start_leitet_auf_die_seite(self):
+        import intern.views.anruf as ansicht
+
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_anruf", return_value=None), \
+             mock.patch.object(ansicht, "_starte_oder_beitreten") as starten:
+            antwort = ansicht.anruf_start(self._request("post"))
+        self.assertEqual(antwort.status_code, 302)
+        self.assertEqual(antwort.url, "/intern/anruf/")
+        starten.assert_called_once()
+
+    def test_seite_rendert_token_nur_fuer_angenommene(self):
+        import uuid
+
+        from django.http import HttpResponse
+
+        import intern.views.anruf as ansicht
+
+        anruf = SimpleNamespace(
+            pk=7, raum=uuid.uuid4(), gestartet_von_id=1,
+            gestartet_von="Anna", angenommen=2,
+        )
+        request = self._request()
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
+             mock.patch.object(ansicht, "_eigener_status", return_value="angenommen"), \
+             mock.patch.object(
+                 ansicht, "render", return_value=HttpResponse("ok")
+             ) as rendern:
+            antwort = ansicht.anruf_seite(request)
+        self.assertEqual(antwort.status_code, 200)
+        kontext = rendern.call_args[0][2]
+        self.assertIsNotNone(kontext["anruf_client_daten"])
+        self.assertTrue(kontext["anruf_client_daten"]["token"])
+        self.assertTrue(kontext["ist_starter"])
+
+    def test_seite_ohne_annahme_ohne_token(self):
+        from django.http import HttpResponse
+
+        import intern.views.anruf as ansicht
+
+        anruf = SimpleNamespace(
+            pk=7, raum="x", gestartet_von_id=2,
+            gestartet_von="Anna", angenommen=2,
+        )
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
+             mock.patch.object(ansicht, "_eigener_status", return_value=None), \
+             mock.patch.object(
+                 ansicht, "render", return_value=HttpResponse("ok")
+             ) as rendern:
+            ansicht.anruf_seite(self._request())
+        kontext = rendern.call_args[0][2]
+        self.assertIsNone(kontext["anruf_client_daten"])
+        self.assertFalse(kontext["ist_starter"])
+
+    START = datetime(2026, 1, 1, 12, 0, 0)
+
+
+class AnrufVorlagenTest(SimpleTestCase):
+    """Popup, Anrufseite und Einbindung bleiben an ihren Stellen."""
+
+    WURZEL = Path(__file__).parent
+
+    def _lies(self, name):
+        return (self.WURZEL / "templates" / name).read_text(encoding="utf-8")
+
+    def test_popup(self):
+        html = self._lies("_anruf_popup.html")
+        self.assertIn('id="anruf-popup"', html)
+        self.assertIn('id="anruf-popup-annehmen"', html)
+        self.assertIn('id="anruf-popup-ablehnen"', html)
+        self.assertIn("{% csrf_token %}", html)
+
+    def test_anrufseite(self):
+        html = self._lies("anruf.html")
+        self.assertIn('id="anruf-raum"', html)
+        self.assertIn("json_script", html)
+        self.assertIn("livekit-client.umd.min.js", html)
+        self.assertIn("anruf-seite.js", html)
+        self.assertIn("{% url 'anruf_start' %}", html)
+        self.assertIn("{% url 'anruf_annehmen' %}", html)
+
+    def test_sidebar_und_base(self):
+        sidebar = self._lies("sidebar.html")
+        self.assertIn("video_bereit", sidebar)
+        self.assertIn("{% url 'anruf_start' %}", sidebar)
+        self.assertIn('{% symbol "anruf"', sidebar)
+        base = self._lies("base.html")
+        self.assertIn("_anruf_popup.html", base)
+        self.assertIn("anruf.js", base)
+        self.assertIn("video_bereit", base)
+
+    def test_popup_rendert(self):
+        html = render_to_string("_anruf_popup.html")
+        self.assertIn("Eingehender Anruf", html)
+        self.assertIn("Annehmen", html)
+        self.assertIn("Ablehnen", html)
+
+
+class AnrufVendorTest(SimpleTestCase):
+    """Das eingecheckte LiveKit-Bundle bleibt lauffähig und ohne Quellkarte."""
+
+    PFAD = Path(__file__).parent / "static" / "intern" / "vendor" / "livekit-client.umd.min.js"
+
+    def test_datei_und_globaler_name(self):
+        self.assertTrue(self.PFAD.exists())
+        text = self.PFAD.read_text(encoding="utf-8")
+        self.assertIn("LivekitClient", text)
+        self.assertIn("livekit-client@2.15.1", text)
+        self.assertNotIn("sourceMappingURL", text)

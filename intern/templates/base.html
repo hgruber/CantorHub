@@ -465,6 +465,10 @@
         {% if request.user.is_authenticated %}
         <div id="notify-stack" class="notify-stack"></div>
         <script src="{% static 'intern/js/notify.js' %}" defer></script>
+        {% if video_bereit %}
+        {% include "_anruf_popup.html" %}
+        <script src="{% static 'intern/js/anruf.js' %}" defer></script>
+        {% endif %}
         {% endif %}
     </body>
 </html>

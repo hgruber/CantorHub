@@ -68,6 +68,7 @@ ejabberd admin) are listed in `INSTALL.md`.
 | Public gig-reminder mailing list | `docs/mailinglist.md` |
 | CardDAV and CalDAV | `docs/dav.md` |
 | XMPP/ejabberd bridge | `docs/xmpp.md` |
+| Video calls: ringing, call state, LiveKit token and external service | `docs/video.md` |
 | `Konfiguration` key catalog and mail placeholders | `docs/configuration.md` |
 | Privacy-policy compliance tracking | `docs/datenschutz.md` |
 | Known technical debt | `docs/technical-debt.md` |
@@ -78,7 +79,8 @@ ejabberd admin) are listed in `INSTALL.md`.
 All application logic lives in the `intern/` app; `config/` holds only settings and URL routing.
 Views are split into domain modules under `intern/views/` (`auth.py`, `files.py`, `folders.py`,
 `forums.py`, `titel.py`, `termine.py`, `mitglieder.py`, `artikel.py`, `karte.py`, `orte.py`,
-`gallerie.py`, `auftritte.py`, `auslieferungen.py`, `konfiguration.py`, `sicherung.py`, `notify.py`). The package's `__init__.py`
+`gallerie.py`, `auftritte.py`, `auslieferungen.py`, `konfiguration.py`, `sicherung.py`, `notify.py`,
+`anruf.py`). The package's `__init__.py`
 re-exports all public views, so `urls.py` uses `views.forum_list` etc. unchanged.
 
 Four underscore-prefixed modules hold what the view modules share:
@@ -147,7 +149,9 @@ configuration page's „Vorschau" overlay — same template and context as the s
 `docs/articles.md`), `symbole.py` (the interface icons a help text may show — one source for
 `{% symbol %}` in templates and `{symbol:…}` in articles, see „Symbols" in `docs/frontend.md`),
 `pdf.py`,
-`ejabberd.py`, `bot_passwort.py` (whether saving a new bot password on the settings page sets
+`ejabberd.py`, `anruf.py` (the ringing and call-state rules — timeouts, who may end — without
+ORM or clock, so they stay `SimpleTestCase`-testable), `livekit.py` (the HS256 join token for
+the external LiveKit service, equally DB-free), `bot_passwort.py` (whether saving a new bot password on the settings page sets
 it in ejabberd first — see „Credentials and restarts“ in `docs/xmpp.md`), `smtp_zugang.py` (its
 counterpart for the SMTP access: log in with the new values before saving — see „SMTP access“ in
 `docs/mail.md`),
@@ -189,6 +193,7 @@ second template engine `startseite`, which looks in `DATEN/startseite/` first; i
 | `ChangeLog` | Audit trail; retention enforced by `cleanup_changelog` |
 | `TabellenPreferenzen` | Per-user table column visibility |
 | `Auftrittsabo` / `ErinnerungVersand` | Gig-reminder subscribers and the per-event send markers |
+| `Anruf` / `AnrufTeilnehmer` | The one running video call (`aktiv=1`, unique) and each member's answer (`angenommen`/`abgelehnt`/`verlassen`); media runs through an external LiveKit service — see `docs/video.md` |
 
 ### Naming of the member reference and of `Konzert`
 
@@ -215,7 +220,8 @@ empty forms counted) and whether the Terminseite shows the card „Extern". `Ter
 ## URL structure
 
 `/` homepage · `/startseite/*` its files · `/datenschutz/` · `/einrichtung/` first-run setup · `/auftritte/*` gig mailing list · `/carddav/*` · `/caldav/*` ·
-`/tiles/<z>/<x>/<y>.png` OSM proxy · `/admin/` · `/intern/*` everything authenticated. The full
+`/tiles/<z>/<x>/<y>.png` OSM proxy · `/admin/` · `/intern/*` everything authenticated
+(`/intern/anruf/*` the video calls). The full
 list with the well-known redirects and the two privacy proxies is in `docs/architecture.md`.
 
 ## Project-wide invariants
@@ -344,6 +350,14 @@ reasoning where it matters.
   Python.
 - **DAV: bump `_SERIALISIERUNG`** in `carddav/vcard.py` / `caldav/ical.py` on every change to the
   serialisation, or synced clients keep their stale entries forever.
+- **Video calls never proxy media.** Ringing and call state are a 5 s HTTP poll on
+  `/intern/anruf/status/`; one active call is enforced by the nullable-unique `Anruf.aktiv`
+  (`1` = running, `NULL` = ended), so two concurrent starts cannot create two calls. Media
+  goes directly from the browser to an external LiveKit service; Django only signs the HS256
+  join token (`intern/livekit.py`), and neither nginx nor gunicorn ever sees WebRTC. Do not
+  add WebSocket/ASGI plumbing for calls, never store media, never enable LiveKit recording.
+  `VIDEO_AKTIV` plus `VIDEO_URL`/`VIDEO_API_KEY`/`VIDEO_API_SECRET`; blank is the documented
+  off state (`OPTIONAL_LEER`). See `docs/video.md`.
 - **Hidden member fields have no admin bonus outside the portal.** `User.field_visible_to()` lets
   holders of `intern.change_user` see hidden fields *in the portal*; the CardDAV cards, the CalDAV
   birthdays and the calendar birthday chips consult `private_fields` alone. **Every CardDAV member

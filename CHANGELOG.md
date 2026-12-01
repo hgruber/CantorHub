@@ -7,6 +7,12 @@ folgen [semantischer Versionierung](https://semver.org/lang/de/). Ein Eintrag sa
 drei Sätzen, *was* sich ändert — wie es dazu kam, steht im Commit. Wie eine Auslieferung
 freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INSTALL.md`.
 
+## Unveröffentlicht
+
+### Hinzugefügt
+
+- Videokonferenz: Der Eintrag „Anruf“ in der Seitenleiste ruft alle Mitglieder mit geöffnetem Portal; sie bekommen ein Fenster mit Annehmen oder Ablehnen und einen Klingelton, und alle Angenommenen treffen sich in einem gemeinsamen Raum. Die Medien laufen über einen selbst betriebenen LiveKit-Dienst, CantorHub speichert weder Bild noch Ton. Einrichtung, Grenzen und Datenschutz stehen in `docs/video.md`.
+
 ## v1.2.8 — 2026-11-15
 
 ### Sicherheit

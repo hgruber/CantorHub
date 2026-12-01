@@ -19,6 +19,16 @@
         <span>Forum</span>
     </a>
 
+    {% if video_bereit %}
+    <form method="post" action="{% url 'anruf_start' %}" class="anruf-start-form">
+        {% csrf_token %}
+        <button type="submit" class="nav-item" data-path="/intern/anruf/">
+            {% symbol "anruf" class="nav-icon" %}
+            <span>Anruf</span>
+        </button>
+    </form>
+    {% endif %}
+
     <a href="/intern/termin/" class="nav-item{% if offen_termine %} nav-item-offen{% endif %}" data-path="/intern/termin/">
         {% symbol "kalender" class="nav-icon" %}
         <span>Termine</span>

@@ -327,6 +327,12 @@ is in `docs/configuration.md`; these are the ones that decide whether things wor
   Calendar, which cannot subscribe to CalDAV.
 - **Gig-reminder mailing list** — public sign-up at `/auftritte/` with double opt-in; reminders go
   out for events flagged as public gigs. Needs `VEREINS_URL` and a working SMTP server.
+- **Video calls (LiveKit)** — off by default (`VIDEO_AKTIV=0`). Run your own `livekit-server`
+  with `keys: {<VIDEO_API_KEY>: <VIDEO_API_SECRET>}`, enter `VIDEO_URL` (`wss://…`),
+  `VIDEO_API_KEY` and `VIDEO_API_SECRET` in `/intern/konfiguration/`, then set
+  `VIDEO_AKTIV=1`. Browsers connect directly to that service (WebSocket plus RTC UDP/TURN);
+  the traffic does **not** run through CantorHub's nginx, and the container opens no extra
+  port. Do not enable recording. Details: `docs/video.md`.
 
 ### Your own homepage
 

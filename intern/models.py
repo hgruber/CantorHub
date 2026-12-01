@@ -1,4 +1,5 @@
 import re
+import uuid
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -998,3 +999,71 @@ class ChangeLog(models.Model):
             # cleanup_changelog filtert timestamp__lt, die Protokollansicht sortiert danach.
             models.Index(fields=["timestamp"]),
         ]
+
+
+class Anruf(models.Model):
+    """Ein Videoanruf; höchstens einer ist gleichzeitig aktiv.
+
+    Die Medien laufen nicht über CantorHub, sondern über einen externen
+    LiveKit-Dienst. Hier stehen nur Klingel- und Raumzustand: wer gerufen hat,
+    wann es losging, wann es endete und der unratbare Raumname.
+    """
+
+    raum = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    gestartet_von = models.ForeignKey(
+        "User", null=True, on_delete=models.SET_NULL, related_name="gestartete_anrufe"
+    )
+    gestartet_am = models.DateTimeField(default=timezone.now)
+    beendet_am = models.DateTimeField(null=True, blank=True)
+    # DB-Riegel für „höchstens ein aktiver Anruf": 1 = aktiv, NULL = beendet.
+    # MySQL und SQLite erlauben mehrere NULLs, aber nur ein 1. Damit kann auch
+    # ein gleichzeitiger Doppelstart keinen zweiten Anruf anlegen.
+    aktiv = models.PositiveSmallIntegerField(
+        null=True, unique=True, default=None, editable=False
+    )
+
+    class Meta:
+        verbose_name = "Anruf"
+        verbose_name_plural = "Anrufe"
+        ordering = ("-gestartet_am",)
+
+    def __str__(self):
+        return f"Anruf {self.pk} ({'läuft' if self.aktiv else 'beendet'})"
+
+
+class AnrufTeilnehmer(models.Model):
+    """Wie ein Mitglied auf einen Anruf geantwortet hat.
+
+    Eine fehlende Zeile heißt: es klingelt noch. ``abgelehnt`` und ``verlassen``
+    sind nicht endgültig — ein späteres Starten oder Annehmen setzt den Status
+    wieder auf ``angenommen``.
+    """
+
+    class Status(models.TextChoices):
+        ANGENOMMEN = "angenommen", "angenommen"
+        ABGELEHNT = "abgelehnt", "abgelehnt"
+        VERLASSEN = "verlassen", "verlassen"
+
+    anruf = models.ForeignKey(Anruf, on_delete=models.CASCADE, related_name="teilnehmer")
+    user = models.ForeignKey(
+        "User", on_delete=models.CASCADE, related_name="anruf_teilnahmen"
+    )
+    status = models.CharField(max_length=10, choices=Status.choices)
+    beigetreten_am = models.DateTimeField(default=timezone.now)
+    # Kein auto_now: der Heartbeat der Anrufseite schreibt per .update(), und
+    # die Aufräumlogik übergibt „jetzt" selbst.
+    zuletzt_gesehen = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Anrufteilnahme"
+        verbose_name_plural = "Anrufteilnahmen"
+        ordering = ("id",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("anruf", "user"), name="uniq_anruf_teilnehmer"
+            )
+        ]
+        indexes = [models.Index(fields=("anruf", "status"))]
+
+    def __str__(self):
+        return f"{self.user} in Anruf {self.anruf_id}: {self.status}"

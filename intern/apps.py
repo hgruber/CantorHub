@@ -121,6 +121,24 @@ _CONFIG_DEFAULTS = [
     ("NOTIFY_POLL_MS", "10000", "Abfrageintervall für Benachrichtigungen (ms)"),
     ("NOTIFY_DISMISS_MS", "6000", "Anzeigedauer einer Benachrichtigung (ms)"),
     (
+        "VIDEO_AKTIV",
+        "0",
+        "Videokonferenz im Portal aktivieren (1/0). Braucht zusätzlich die "
+        "Adresse und die Zugangsdaten eines LiveKit-Dienstes.",
+    ),
+    (
+        "VIDEO_URL",
+        "",
+        "WebSocket-Adresse des LiveKit-Dienstes (wss://…); leer = keine "
+        "Videokonferenz",
+    ),
+    ("VIDEO_API_KEY", "", "API-Key des LiveKit-Dienstes"),
+    (
+        "VIDEO_API_SECRET",
+        "",
+        "API-Secret des LiveKit-Dienstes (wird im Änderungsprotokoll maskiert)",
+    ),
+    (
         "TERMIN_BANNER_AKTIV",
         "1",
         "Terminerinnerung unterhalb der Topbar anzeigen (1/0). Wird sonst pro "

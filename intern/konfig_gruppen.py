@@ -34,6 +34,7 @@ FELDTYPEN: dict[str, str] = {
     "MAIL_SIGNATUR_MITGLIEDER_ANZEIGEN": "bool",
     "FORUM_WICHTIG_MAIL_AKTIV": "bool",
     "TERMIN_BANNER_AKTIV": "bool",
+    "VIDEO_AKTIV": "bool",
     # int (gelesen via get_config_int — SATZUNG_FILE_ID / BEITRAGSORDNUNG_FILE_ID /
     # MAP_CENTER_ID sind PKs für FilerFile.objects.get / Ort.objects.get)
     "EJABBERD_BOT_PORT": "int",
@@ -97,6 +98,9 @@ FELDTYPEN: dict[str, str] = {
     "FILE_PREFIX": "string",
     "DSB_URL": "string",
     "TELEFON_LANDESVORWAHL": "string",
+    "VIDEO_URL": "string",
+    "VIDEO_API_KEY": "string",
+    "VIDEO_API_SECRET": "string",
     # color (Hex-Farbwert; Textfeld + nativer Color-Picker, siehe _color_picker.html)
     "BRAND_FARBE": "color",
     # text (mehrzeilig: Mail-Body, Homepage-Prosa, Adresse, Einwilligung)
@@ -232,6 +236,8 @@ SCHLUESSEL_REIHENFOLGE: tuple[str, ...] = (
     "EJABBERD_BOT_JID", "EJABBERD_BOT_PASSWORD", "EJABBERD_BOT_NICK",
     "EJABBERD_BOT_PORT",
     "EJABBERD_BOT_RESCAN_SECONDS", "EJABBERD_BOT_RELAY_SECONDS",
+    # Videokonferenz (LiveKit) — Schalter, dann Adresse und Zugang
+    "VIDEO_AKTIV", "VIDEO_URL", "VIDEO_API_KEY", "VIDEO_API_SECRET",
     # Portal, Karte & Benachrichtigungen — Sprache, Zeitzone, Limits, Karte, OSM-Server, Benachrichtigungen
     "SPRACHE", "ZEITZONE", "TELEFON_LANDESVORWAHL",
     "UPLOAD_MAX_MB", "PWRESET_MAX_PER_HOUR", "MAP_CENTER_ID", "MAP_DEFAULT_ZOOM",
@@ -295,6 +301,11 @@ OPTIONAL_LEER: frozenset[str] = frozenset({
     "MAIL_FOOTER",                      # leer = keine Fußzeile
     "MAIL_ANTRAG_ADMIN_MINDERJAEHRIG",  # Zusatz zu MAIL_ANTRAG_ADMIN
     "MAIL_ANTRAG_ADMIN_FOERDER",        # Zusatz zu MAIL_ANTRAG_ADMIN
+    # Videokonferenz: leer = Funktion aus (VIDEO_AKTIV schaltet sie ein, diese
+    # drei Werte verbinden sie mit dem externen LiveKit-Dienst)
+    "VIDEO_URL",
+    "VIDEO_API_KEY",
+    "VIDEO_API_SECRET",
 })
 
 
@@ -458,6 +469,14 @@ GRUPPEN: tuple[Gruppe, ...] = (
         hinweis="Anbindung der Foren an ejabberd",
         keys=(),
         praefixe=("EJABBERD_",),
+    ),
+    Gruppe(
+        id="video",
+        titel="Videokonferenz (LiveKit)",
+        hinweis="Anrufe zwischen Mitgliedern mit geöffnetem Portal; die Medien "
+        "laufen über einen externen LiveKit-Dienst",
+        keys=(),
+        praefixe=("VIDEO_",),
     ),
     Gruppe(
         id="portal",

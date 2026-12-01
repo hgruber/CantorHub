@@ -8,6 +8,7 @@ Hier findest Du Anleitungen zu allem, was das Mitgliederportal kann. Sie sind f�
 === Im Portal ===
 * [[Hilfe:Termine|Termine]] — Proben und Konzerte, zusagen und absagen
 * [[Hilfe:Forum|Forum]] — Nachrichten an alle lesen und schreiben
+* [[Hilfe:Anruf|Anruf]] — Videoanruf mit allen, die gerade im Portal sind
 * [[Hilfe:Repertoire|Repertoire]] — unsere Lieder, Noten und Aufnahmen zum Üben
 * [[Hilfe:Mitglieder|Mitglieder]] — wer singt mit, und wie erreiche ich jemanden?
 * [[Hilfe:Dateien|Dateien]] — Noten, Fotos und Dokumente

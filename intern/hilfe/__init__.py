@@ -35,6 +35,7 @@ ARTIKEL = {
     "Hilfe:Mein Profil": "mein-profil.txt",
     "Hilfe:Termine": "termine.txt",
     "Hilfe:Forum": "forum.txt",
+    "Hilfe:Anruf": "anruf.txt",
     "Hilfe:Repertoire": "repertoire.txt",
     "Hilfe:Mitglieder": "mitglieder.txt",
     "Hilfe:Dateien": "dateien.txt",

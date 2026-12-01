@@ -30,7 +30,7 @@ def _project_meta_berechnen(request):
     from intern.app_settings import (
         get_aufnahme_bezeichnung, get_brand_farbe, get_config_bool, get_config_int,
         get_vereinsname,
-        get_vereinsname_lang, get_vereinsname_kurz,
+        get_vereinsname_lang, get_vereinsname_kurz, is_video_configured,
     )
     result = {
         "VERSION": settings.VERSION,
@@ -97,4 +97,7 @@ def _project_meta_berechnen(request):
         )
         result["notify_poll_ms"] = get_config_int("NOTIFY_POLL_MS", 10000)
         result["notify_dismiss_ms"] = get_config_int("NOTIFY_DISMISS_MS", 6000)
+        # Nur bei vollständiger LiveKit-Konfiguration erscheinen Sidebar-Button,
+        # Popup und Poll; der Konfigurationszugriff ist pro Anfrage gepuffert.
+        result["video_bereit"] = is_video_configured()
     return result

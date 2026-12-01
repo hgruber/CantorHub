@@ -1,0 +1,19 @@
+{% comment %}
+   Klingel-Popup für einen eingehenden Videoanruf. Wird nur eingebunden, wenn
+   die Videokonferenz vollständig konfiguriert ist (video_bereit). Die Texte
+   setzt anruf.js aus der Statusantwort; Namen nie per innerHTML.
+{% endcomment %}
+<dialog id="anruf-popup" class="app-dialog anruf-popup"
+        data-status-url="{% url 'anruf_status' %}"
+        data-annehmen-url="{% url 'anruf_annehmen' %}"
+        data-ablehnen-url="{% url 'anruf_ablehnen' %}"
+        data-seite-url="{% url 'anruf_seite' %}">
+    {% csrf_token %}
+    <h3>Eingehender Anruf</h3>
+    <p><strong id="anruf-popup-von"></strong> ruft an.</p>
+    <p class="anruf-popup-info" id="anruf-popup-info"></p>
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="anruf-popup-annehmen">Annehmen</button>
+        <button type="button" class="btn btn-secondary" id="anruf-popup-ablehnen">Ablehnen</button>
+    </div>
+</dialog>

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load ui_tags static %}
+{% block topbar_icon %}{% symbol "anruf" class="topbar-icon" %}{% endblock %}
+{% block extra_js %}
+{% if anruf_client_daten %}
+<script src="{% static 'intern/vendor/livekit-client.umd.min.js' %}" defer></script>
+{% endif %}
+<script src="{% static 'intern/js/anruf-seite.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="anruf-seite">
+    {% if not anruf %}
+    <section class="anruf-karte">
+        <h2>Videoanruf</h2>
+        <p>Alle Mitglieder, die das Portal gerade geöffnet haben, bekommen einen
+           Klingelton und können den Anruf annehmen.</p>
+        <p class="meta">Kamera und Mikrofon werden erst nach Deiner Erlaubnis im
+           Browser eingeschaltet.</p>
+        <form method="post" action="{% url 'anruf_start' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                {% symbol "anruf" class="toolicon" %} Anruf starten
+            </button>
+        </form>
+    </section>
+    {% elif ich != "angenommen" %}
+    <section class="anruf-karte">
+        <h2>Anruf von {{ anruf.gestartet_von|default:"Unbekannt" }}</h2>
+        <p>{{ anruf.angenommen }} Teilnehmer sind dabei.</p>
+        <p class="meta">Kamera und Mikrofon werden erst nach Deiner Erlaubnis im
+           Browser eingeschaltet.</p>
+        <form method="post" action="{% url 'anruf_annehmen' %}">
+            {% csrf_token %}
+            <input type="hidden" name="anruf" value="{{ anruf.pk }}" />
+            <button type="submit" class="btn btn-primary">Beitreten</button>
+        </form>
+    </section>
+    {% else %}
+    <div id="anruf-raum" class="anruf-raum" data-anruf-seite="1">
+        <div class="anruf-kopf">
+            <h2>Videoanruf</h2>
+            <p class="meta">Der Anruf läuft, solange jemand dabei ist.</p>
+        </div>
+        <div class="anruf-kacheln" id="anruf-kacheln"></div>
+        <p class="anruf-hinweis" id="anruf-hinweis" hidden></p>
+        <button type="button" class="btn btn-secondary anruf-ton" id="anruf-ton" hidden>
+            {% symbol "wiedergabe" class="toolicon" %}<span>Ton einschalten</span>
+        </button>
+        <div class="anruf-leiste">
+            <button type="button" class="btn btn-secondary anruf-geraet"
+                    id="anruf-mikrofon" aria-pressed="true"
+                    title="Mikrofon ein- oder ausschalten">
+                <span class="anruf-icon-an">{% symbol "mikrofon" class="toolicon" %}</span>
+                <span class="anruf-icon-aus">{% symbol "mikrofon-aus" class="toolicon" %}</span>
+                <span class="anruf-geraet-text">Mikrofon</span>
+            </button>
+            <button type="button" class="btn btn-secondary anruf-geraet"
+                    id="anruf-kamera" aria-pressed="false"
+                    title="Kamera ein- oder ausschalten">
+                <span class="anruf-icon-an">{% symbol "kamera" class="toolicon" %}</span>
+                <span class="anruf-icon-aus">{% symbol "kamera-aus" class="toolicon" %}</span>
+                <span class="anruf-geraet-text">Kamera</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="anruf-verlassen">
+                {% symbol "auflegen" class="toolicon" %}<span>Verlassen</span>
+            </button>
+            {% if ist_starter %}
+            <button type="button" class="btn btn-danger" id="anruf-beenden">
+                {% symbol "auflegen" class="toolicon" %}<span>Anruf beenden</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {{ anruf_client_daten|json_script:"anruf-client-daten" }}
+    {% endif %}
+</div>
+{% endblock %}

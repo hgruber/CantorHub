@@ -548,8 +548,10 @@ show a map (`karte.html`, `mitglied.html`, `ort_detail.html`, `termin.html`) —
 `base.html`: 147 KB of JavaScript plus a render-blocking stylesheet on every page, for four
 pages. A new page with a map has to include that partial, otherwise `L` is undefined.
 
-Leaflet, Dropzone and SortableJS are served from `intern/static/intern/vendor/` at a fixed
-version rather than from unpkg/jsdelivr/cdnjs. The two CDN stylesheets used to block the first
+Leaflet, Dropzone, SortableJS and LiveKit's `livekit-client` are served from
+`intern/static/intern/vendor/` at a fixed version rather than from unpkg/jsdelivr/cdnjs. The
+first three are global; `livekit-client.umd.min.js` (2.15.1) is loaded only on the call page in
+the room state. The CDN files used to block the first
 paint of every page behind a foreign connection, `dropzone@5` and `sortablejs@latest` were
 redirects with a short cache lifetime, and every visit handed a member's IP to a third party —
 which the privacy policy now rules out in „Sichtbarkeit Deiner Daten im Portal". Under
@@ -768,6 +770,26 @@ tags — the same order as `apply_replacements`. The change groups are three has
 date. `ChangelogTest` guards the same file for the `update` hook; `AuslieferungenDateiTest`
 cross-checks the two decompositions and keeps every entry to three sentences, so neither the
 duplicate patterns nor the writing rule can drift apart silently.
+
+## Video call („Anruf“)
+
+`sidebar.html` offers the **Anruf** entry right after „Forum“ — as a POST form, not a link:
+starting a call is a state change, and one click starts it or joins the running one. It is
+rendered only when `video_bereit` is set (`config/context_processors.py` →
+`get_video_zugang()`); `intern.js` marks the button active through its `data-path`.
+
+`anruf.js` runs on every authenticated page, polls `/intern/anruf/status/` every 5 s and shows
+the incoming-call `<dialog class="app-dialog anruf-popup">` (from `_anruf_popup.html`, included
+by `base.html`) with a Web Audio ringtone. The poll deliberately does not pause while the tab is
+hidden; browsers still throttle background timers and block audio without a gesture, so the tone
+is best effort. Esc means „später“ (the popup does not return for this call); „Ablehnen“ stores
+`abgelehnt`; the sidebar remains the way back in. `notify.js` is unchanged and independent.
+
+The call page `anruf.html` has three states: start, join, and the room with
+`livekit-client.umd.min.js` (loaded only there) plus `anruf-seite.js`. Tiles are a CSS grid with
+`minmax(min(100%, 240px), 1fr)`; the stage uses `--video-bg`, the name overlay `--video-text`;
+the control bar wraps and gets 44 px touch targets under `pointer: coarse`. Camera starts off,
+microphone on. See `docs/video.md` for the state machine and the external LiveKit service.
 
 ## The filter builder
 

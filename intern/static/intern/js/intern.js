@@ -122,9 +122,9 @@ if (overlay) {
 // (/intern/artikel/Hilfe) wins over "Aktuell" (/intern/artikel/)
 (() => {
   let best = null, bestLen = 1;
-  document.querySelectorAll(".sidebar-nav .nav-item[href]").forEach((link) => {
+  document.querySelectorAll(".sidebar-nav .nav-item[href], .sidebar-nav .nav-item[data-path]").forEach((link) => {
     try {
-      const linkPath = new URL(link.href).pathname;
+      const linkPath = link.href ? new URL(link.href).pathname : "";
       const current = window.location.pathname;
       const dataPath = link.dataset.path;
       const matchPath = dataPath || linkPath;
