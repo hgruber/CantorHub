@@ -27,6 +27,13 @@ Defaults are seeded on `post_migrate` from `_CONFIG_DEFAULTS` in `intern/apps.py
   `https://` value is converted). `VIDEO_API_KEY`/`VIDEO_API_SECRET` must match the
   `keys:` entry of that service. The secret is masked in the audit log (the `SECRET` marker
   in `signals.py`). See `docs/video.md`
+- `VIDEO_TURN_URL` — comma-separated coturn addresses (`turn:`/`turns:`); blank = no TURN.
+  `VIDEO_TURN_SECRET` is the coturn `static-auth-secret` for `use-auth-secret` (masked;
+  blank = no TURN); `VIDEO_TURN_TTL` is the lifetime of the minted credentials in seconds
+  (default `7200`). CantorHub mints a short-lived pair per member; the secret never reaches
+  the browser. TURN is only the fallback for members without a direct UDP path — see
+  „TURN fallback (coturn)“ in `docs/video.md`. The URL and secret are in `OPTIONAL_LEER`;
+  blank is the documented “no relay” state.
 - `ICAL_SECRET`
 - the `EMAIL_*` set, `DEFAULT_FROM_EMAIL` — saving a changed SMTP access first logs in with the
   new values and stores nothing if that fails; `EMAIL_USE_TLS` and `EMAIL_USE_SSL` together are

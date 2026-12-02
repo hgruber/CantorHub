@@ -242,6 +242,32 @@ def is_video_configured():
     return get_video_zugang() is not None
 
 
+def get_video_turn_zugang(user_id, jetzt):
+    """ICE-Server für den coturn, oder eine leere Liste.
+
+    Ohne ``VIDEO_TURN_URL`` und ``VIDEO_TURN_SECRET`` gibt es keinen TURN; die
+    Anrufe funktionieren dann nur direkt. Das Secret bleibt auf dem Server, im
+    Browser landet nur das kurzlebige, pro Mitglied erzeugte Paar.
+    """
+    from intern.turn import (
+        DEFAULT_TTL_SEKUNDEN,
+        ice_servers,
+        turn_urls,
+        turn_zugang,
+    )
+
+    urls = turn_urls(get_config("VIDEO_TURN_URL", ""))
+    secret = (get_config("VIDEO_TURN_SECRET", "") or "").strip()
+    if not (urls and secret):
+        return []
+    ttl = get_config_int("VIDEO_TURN_TTL", DEFAULT_TTL_SEKUNDEN)
+    if ttl <= 0:
+        ttl = DEFAULT_TTL_SEKUNDEN
+    return ice_servers(
+        urls, turn_zugang(secret=secret, user_id=user_id, jetzt=jetzt, ttl=ttl)
+    )
+
+
 def is_email_configured():
     return bool(get_config("EMAIL_HOST"))
 

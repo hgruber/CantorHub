@@ -9680,8 +9680,16 @@ class AnrufAnsichtTest(SimpleTestCase):
             pk=7, raum=uuid.uuid4(), gestartet_von_id=1,
             gestartet_von="Anna", angenommen=2,
         )
+        turn = [
+            {
+                "urls": ["turn:turn.example.org:3480?transport=udp"],
+                "username": "u",
+                "credential": "p",
+            }
+        ]
         request = self._request()
         with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "get_video_turn_zugang", return_value=turn), \
              mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
              mock.patch.object(ansicht, "_eigener_status", return_value="angenommen"), \
              mock.patch.object(
@@ -9692,6 +9700,7 @@ class AnrufAnsichtTest(SimpleTestCase):
         kontext = rendern.call_args[0][2]
         self.assertIsNotNone(kontext["anruf_client_daten"])
         self.assertTrue(kontext["anruf_client_daten"]["token"])
+        self.assertEqual(kontext["anruf_client_daten"]["ice_servers"], turn)
         self.assertTrue(kontext["ist_starter"])
 
     def test_seite_ohne_annahme_ohne_token(self):
@@ -9741,6 +9750,13 @@ class AnrufVorlagenTest(SimpleTestCase):
         self.assertIn("{% url 'anruf_start' %}", html)
         self.assertIn("{% url 'anruf_annehmen' %}", html)
 
+    def test_anrufseite_js_nutzt_turn(self):
+        js = (self.WURZEL / "static" / "intern" / "js" / "anruf-seite.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("rtcConfig", js)
+        self.assertIn("ice_servers", js)
+
     def test_sidebar_und_base(self):
         sidebar = self._lies("sidebar.html")
         self.assertIn("video_bereit", sidebar)
@@ -9769,3 +9785,92 @@ class AnrufVendorTest(SimpleTestCase):
         self.assertIn("LivekitClient", text)
         self.assertIn("livekit-client@2.15.1", text)
         self.assertNotIn("sourceMappingURL", text)
+
+
+class TurnZugangTest(SimpleTestCase):
+    """Kurzlebige coturn-Zugangsdaten nach dem TURN-REST-Verfahren."""
+
+    def test_zugang_und_signatur(self):
+        import base64
+        import hashlib
+        import hmac
+
+        from intern.turn import turn_zugang
+
+        zugang = turn_zugang(secret="s", user_id=7, jetzt=1000, ttl=3600)
+        self.assertEqual(zugang["username"], "4600:u7")
+        erwartet = base64.b64encode(
+            hmac.new(b"s", b"4600:u7", hashlib.sha1).digest()
+        ).decode("ascii")
+        self.assertEqual(zugang["credential"], erwartet)
+        self.assertNotEqual(zugang["credential"], "s")
+
+    def test_leeres_secret_oder_ttl(self):
+        from intern.turn import turn_zugang
+
+        with self.assertRaises(ValueError):
+            turn_zugang(secret="", user_id=1, jetzt=1)
+        with self.assertRaises(ValueError):
+            turn_zugang(secret="s", user_id=1, jetzt=1, ttl=0)
+
+    def test_urls(self):
+        from intern.turn import turn_urls
+
+        self.assertEqual(
+            turn_urls("turn:a:3480?transport=udp, turns:b:5350"),
+            ["turn:a:3480?transport=udp", "turns:b:5350"],
+        )
+        self.assertEqual(turn_urls(""), [])
+        self.assertEqual(turn_urls("http://x, stun:a:3478, turn:"), [])
+
+    def test_ice_servers(self):
+        from intern.turn import ice_servers
+
+        self.assertEqual(
+            ice_servers(["turn:a"], {"username": "u", "credential": "p"}),
+            [{"urls": ["turn:a"], "username": "u", "credential": "p"}],
+        )
+
+
+class TurnKonfigurationTest(SimpleTestCase):
+    """Wann CantorHub dem Browser einen coturn mitgibt."""
+
+    def _zugang(self, werte, user_id=7, jetzt=1000):
+        with mock.patch.object(
+            app_settings,
+            "get_config",
+            side_effect=lambda key, default=None: werte.get(key, default),
+        ), mock.patch.object(
+            app_settings,
+            "get_config_int",
+            side_effect=lambda key, default=0: int(werte.get(key, default)),
+        ):
+            return app_settings.get_video_turn_zugang(user_id, jetzt)
+
+    def test_ohne_konfiguration(self):
+        self.assertEqual(self._zugang({}), [])
+        self.assertEqual(
+            self._zugang({"VIDEO_TURN_URL": "turn:a:3480"}), []
+        )
+        self.assertEqual(
+            self._zugang({"VIDEO_TURN_SECRET": "s"}), []
+        )
+
+    def test_vollstaendig(self):
+        daten = self._zugang(
+            {
+                "VIDEO_TURN_URL": "turn:t.example.org:3480?transport=udp",
+                "VIDEO_TURN_SECRET": "s",
+                "VIDEO_TURN_TTL": "60",
+            }
+        )
+        self.assertEqual(len(daten), 1)
+        self.assertEqual(daten[0]["urls"], ["turn:t.example.org:3480?transport=udp"])
+        self.assertEqual(daten[0]["username"], "1060:u7")
+        self.assertTrue(daten[0]["credential"])
+
+    def test_ttl_fallback(self):
+        daten = self._zugang(
+            {"VIDEO_TURN_URL": "turn:t:3480", "VIDEO_TURN_SECRET": "s", "VIDEO_TURN_TTL": "0"}
+        )
+        self.assertEqual(daten[0]["username"], "8200:u7")

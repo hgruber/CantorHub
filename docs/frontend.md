@@ -789,7 +789,10 @@ The call page `anruf.html` has three states: start, join, and the room with
 `livekit-client.umd.min.js` (loaded only there) plus `anruf-seite.js`. Tiles are a CSS grid with
 `minmax(min(100%, 240px), 1fr)`; the stage uses `--video-bg`, the name overlay `--video-text`;
 the control bar wraps and gets 44 px touch targets under `pointer: coarse`. Camera starts off,
-microphone on. See `docs/video.md` for the state machine and the external LiveKit service.
+microphone on. When `VIDEO_TURN_*` is configured, the page JSON carries `ice_servers` and
+`anruf-seite.js` passes them as `rtcConfig.iceServers`; ICE still tries the direct path first
+and uses the relay only when needed. See `docs/video.md` for the state machine and the external
+LiveKit service.
 
 ## The filter builder
 

@@ -151,7 +151,8 @@ configuration page's „Vorschau" overlay — same template and context as the s
 `pdf.py`,
 `ejabberd.py`, `anruf.py` (the ringing and call-state rules — timeouts, who may end — without
 ORM or clock, so they stay `SimpleTestCase`-testable), `livekit.py` (the HS256 join token for
-the external LiveKit service, equally DB-free), `bot_passwort.py` (whether saving a new bot password on the settings page sets
+the external LiveKit service, equally DB-free), `turn.py` (short-lived TURN credentials for an
+external coturn — TURN REST/HMAC-SHA1, equally DB-free), `bot_passwort.py` (whether saving a new bot password on the settings page sets
 it in ejabberd first — see „Credentials and restarts“ in `docs/xmpp.md`), `smtp_zugang.py` (its
 counterpart for the SMTP access: log in with the new values before saving — see „SMTP access“ in
 `docs/mail.md`),
@@ -357,7 +358,9 @@ reasoning where it matters.
   join token (`intern/livekit.py`), and neither nginx nor gunicorn ever sees WebRTC. Do not
   add WebSocket/ASGI plumbing for calls, never store media, never enable LiveKit recording.
   `VIDEO_AKTIV` plus `VIDEO_URL`/`VIDEO_API_KEY`/`VIDEO_API_SECRET`; blank is the documented
-  off state (`OPTIONAL_LEER`). See `docs/video.md`.
+  off state (`OPTIONAL_LEER`). TURN credentials are minted by `intern/turn.py` from
+  `VIDEO_TURN_SECRET` for an external coturn and handed to `rtcConfig.iceServers`; a TURN
+  server is a separate service, never part of the portal image. See `docs/video.md`.
 - **Hidden member fields have no admin bonus outside the portal.** `User.field_visible_to()` lets
   holders of `intern.change_user` see hidden fields *in the portal*; the CardDAV cards, the CalDAV
   birthdays and the calendar birthday chips consult `private_fields` alone. **Every CardDAV member

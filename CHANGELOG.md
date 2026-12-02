@@ -12,6 +12,7 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 ### Hinzugefügt
 
 - Videokonferenz: Der Eintrag „Anruf“ in der Seitenleiste ruft alle Mitglieder mit geöffnetem Portal; sie bekommen ein Fenster mit Annehmen oder Ablehnen und einen Klingelton, und alle Angenommenen treffen sich in einem gemeinsamen Raum. Die Medien laufen über einen selbst betriebenen LiveKit-Dienst, CantorHub speichert weder Bild noch Ton. Einrichtung, Grenzen und Datenschutz stehen in `docs/video.md`.
+- Videokonferenz: Ein eigener coturn lässt sich als TURN-Fallback anbinden; CantorHub erzeugt dafür kurzlebige Zugangsdaten aus einem Shared Secret, das den Server nie verlässt.
 
 ## v1.2.8 — 2026-11-15
 

@@ -62,7 +62,13 @@
     }
     var LK = window.LivekitClient;
 
-    var room = new LK.Room({ adaptiveStream: true, dynacast: true });
+    var optionen = { adaptiveStream: true, dynacast: true };
+    if (daten.ice_servers && daten.ice_servers.length) {
+        // Nur der Fallback-Weg: Der Browser versucht zuerst direkt zum
+        // LiveKit-Server zu kommen und nutzt den coturn erst, wenn das scheitert.
+        optionen.rtcConfig = { iceServers: daten.ice_servers };
+    }
+    var room = new LK.Room(optionen);
     var kacheln = new Map();
     var gewollt = false;
 

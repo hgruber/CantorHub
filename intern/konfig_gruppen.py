@@ -101,6 +101,9 @@ FELDTYPEN: dict[str, str] = {
     "VIDEO_URL": "string",
     "VIDEO_API_KEY": "string",
     "VIDEO_API_SECRET": "string",
+    "VIDEO_TURN_URL": "string",
+    "VIDEO_TURN_SECRET": "string",
+    "VIDEO_TURN_TTL": "int",
     # color (Hex-Farbwert; Textfeld + nativer Color-Picker, siehe _color_picker.html)
     "BRAND_FARBE": "color",
     # text (mehrzeilig: Mail-Body, Homepage-Prosa, Adresse, Einwilligung)
@@ -238,6 +241,7 @@ SCHLUESSEL_REIHENFOLGE: tuple[str, ...] = (
     "EJABBERD_BOT_RESCAN_SECONDS", "EJABBERD_BOT_RELAY_SECONDS",
     # Videokonferenz (LiveKit) — Schalter, dann Adresse und Zugang
     "VIDEO_AKTIV", "VIDEO_URL", "VIDEO_API_KEY", "VIDEO_API_SECRET",
+    "VIDEO_TURN_URL", "VIDEO_TURN_SECRET", "VIDEO_TURN_TTL",
     # Portal, Karte & Benachrichtigungen — Sprache, Zeitzone, Limits, Karte, OSM-Server, Benachrichtigungen
     "SPRACHE", "ZEITZONE", "TELEFON_LANDESVORWAHL",
     "UPLOAD_MAX_MB", "PWRESET_MAX_PER_HOUR", "MAP_CENTER_ID", "MAP_DEFAULT_ZOOM",
@@ -306,6 +310,9 @@ OPTIONAL_LEER: frozenset[str] = frozenset({
     "VIDEO_URL",
     "VIDEO_API_KEY",
     "VIDEO_API_SECRET",
+    # TURN ist optional: leer = kein Relay, die Anrufe laufen direkt
+    "VIDEO_TURN_URL",
+    "VIDEO_TURN_SECRET",
 })
 
 

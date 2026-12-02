@@ -333,6 +333,12 @@ is in `docs/configuration.md`; these are the ones that decide whether things wor
   `VIDEO_AKTIV=1`. Browsers connect directly to that service (WebSocket plus RTC UDP/TURN);
   the traffic does **not** run through CantorHub's nginx, and the container opens no extra
   port. Do not enable recording. Details: `docs/video.md`.
+  - **TURN fallback (optional)** — run coturn as its own small container or host with
+    `use-auth-secret`/`static-auth-secret`, then enter `VIDEO_TURN_URL` (comma-separated
+    `turn:`/`turns:`), `VIDEO_TURN_SECRET` and optionally `VIDEO_TURN_TTL`. CantorHub mints
+    a short-lived pair per member; the secret stays on the server. Do **not** reuse
+    ejabberd's built-in TURN (`auth_type: user`/`anonymous`). Ports and configuration:
+    `docs/video.md`.
 
 ### Your own homepage
 

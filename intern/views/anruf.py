@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from .. import anruf as anruf_logik
-from ..app_settings import get_video_zugang
+from ..app_settings import get_video_turn_zugang, get_video_zugang
 from ..livekit import zugangstoken
 from ..models import Anruf, AnrufTeilnehmer
 
@@ -200,19 +200,21 @@ def anruf_seite(request):
     }
     if anruf is not None and ich == ANGENOMMEN:
         url, api_key, api_secret = zugang
+        jetzt_unix = int(time.time())
         token = zugangstoken(
             api_key=api_key,
             api_secret=api_secret,
             raum=anruf_logik.raumname(anruf.raum),
             identitaet=f"u{request.user.pk}",
             name=str(request.user),
-            jetzt=int(time.time()),
+            jetzt=jetzt_unix,
         )
         kontext["anruf_client_daten"] = {
             "url": url,
             "token": token,
             "anruf": anruf.pk,
             "ist_starter": kontext["ist_starter"],
+            "ice_servers": get_video_turn_zugang(request.user.pk, jetzt_unix),
             "ping_url": reverse("anruf_ping"),
             "verlassen_url": reverse("anruf_verlassen"),
             "beenden_url": reverse("anruf_beenden"),

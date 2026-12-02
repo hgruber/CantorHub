@@ -127,11 +127,14 @@ if nobody else is there.
 | `VIDEO_URL` | string | `""` | WebSocket address of the LiveKit service (`wss://…`, `https://…` is converted) |
 | `VIDEO_API_KEY` | string | `""` | API key; becomes the token's `iss` |
 | `VIDEO_API_SECRET` | string | `""` | matching secret; masked in the audit log because of the `SECRET` marker |
+| `VIDEO_TURN_URL` | string | `""` | comma-separated coturn URLs (`turn:`/`turns:`); blank = no TURN |
+| `VIDEO_TURN_SECRET` | string | `""` | coturn shared secret (`use-auth-secret`); masked; blank = no TURN |
+| `VIDEO_TURN_TTL` | int | `7200` | lifetime of the minted TURN credentials in seconds |
 
-The feature counts as ready only when the switch is on **and** all three values are
-set and the URL has a WebSocket scheme (`intern/app_settings.py` ·
+The feature counts as ready only when the switch is on **and** all three LiveKit values
+are set and the URL has a WebSocket scheme (`intern/app_settings.py` ·
 `get_video_zugang()`). Without that, sidebar button, popup and poll are absent and the
-page/endpoints answer `404`. The three values are in `OPTIONAL_LEER`: blank is the
+page/endpoints answer `404`. The three LiveKit values are in `OPTIONAL_LEER`: blank is the
 documented “feature off” state, so the completeness banner does not nag every
 installation that does not use video.
 
@@ -143,12 +146,59 @@ installation that does not use video.
 - `VIDEO_URL` must be the public `wss://` address, with a valid certificate; an HTTPS
   portal must not use `ws://` (mixed content).
 - Expose the signalling port (7880, usually behind a TLS reverse proxy) and the RTC
-  UDP port (7882 by default). TURN helps members behind restrictive networks. With
-  NAT, enable `use_external_ip` on the LiveKit side.
+  UDP port (7882 by default). With NAT, enable `use_external_ip` on the LiveKit side.
+  For members behind restrictive networks see the TURN section below.
 - Room auto-create is the LiveKit default. Do not enable recording/Egress.
 - The service sees the participants' IP addresses and display names. It belongs to the
   choir, not to a third party; the privacy policy covers this under
   „Videokonferenzen“.
+
+## TURN fallback (coturn)
+
+TURN is only the fallback for participants whose direct UDP path to LiveKit fails; ICE
+tries the direct candidates first. CantorHub does **not** run a TURN server. It mints
+short-lived coturn credentials from `VIDEO_TURN_SECRET` according to the TURN REST API
+(`intern/turn.py`): the username is `<expiry>:u<id>`, the credential is
+`base64(HMAC-SHA1(secret, username))`. The secret never leaves the server; the page
+carries only the per-member pair.
+
+Run coturn as its own small service (a container next to LiveKit, not inside the
+CantorHub image). A minimal `turnserver.conf`:
+
+```ini
+use-auth-secret
+static-auth-secret=<VIDEO_TURN_SECRET>
+realm=turn.example.org
+listening-port=3480
+tls-listening-port=5350
+min-port=50100
+max-port=50199
+external-ip=<public IP>/<container or private IP>
+fingerprint
+no-cli
+no-multicast-peers
+```
+
+Publish `3480/udp`, `3480/tcp`, `5350/tcp` and the relay range `50100–50199/udp` (or run
+the container with host networking and firewall those ports). For `turns:` mount a valid
+certificate (`cert`/`pkey`). The ports in the example deliberately avoid 3478 and
+50000–50099, which an ejabberd TURN may already occupy.
+
+Then configure:
+
+```
+VIDEO_TURN_URL    = turn:turn.example.org:3480?transport=udp,turns:turn.example.org:5350?transport=tcp
+VIDEO_TURN_SECRET = <the same static-auth-secret>
+VIDEO_TURN_TTL    = 7200
+```
+
+`VIDEO_TURN_URL` accepts a comma-separated list. Keep coturn and portal clocks
+synchronised (NTP): the username is an expiry timestamp in Unix time.
+
+**Do not reuse ejabberd's built-in TURN.** `ejabberd_stun` only offers XMPP user
+authentication (JID/password) or anonymous access; it has no shared-secret/TURN REST
+mode. Handing XMPP credentials to every browser is not an option, and an anonymous relay
+on a public server is an open relay.
 
 ## Privacy and retention
 

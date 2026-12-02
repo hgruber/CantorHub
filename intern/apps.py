@@ -139,6 +139,23 @@ _CONFIG_DEFAULTS = [
         "API-Secret des LiveKit-Dienstes (wird im Änderungsprotokoll maskiert)",
     ),
     (
+        "VIDEO_TURN_URL",
+        "",
+        "Adresse(n) des coturn, kommagetrennt (turn:/turns:); leer = kein TURN. "
+        "Nur der Fallback für Teilnehmer ohne direkten UDP-Weg.",
+    ),
+    (
+        "VIDEO_TURN_SECRET",
+        "",
+        "Shared Secret des coturn (use-auth-secret); leer = kein TURN. Wird im "
+        "Änderungsprotokoll maskiert und verlässt den Server nie.",
+    ),
+    (
+        "VIDEO_TURN_TTL",
+        "7200",
+        "Gültigkeitsdauer der TURN-Zugangsdaten in Sekunden",
+    ),
+    (
         "TERMIN_BANNER_AKTIV",
         "1",
         "Terminerinnerung unterhalb der Topbar anzeigen (1/0). Wird sonst pro "
