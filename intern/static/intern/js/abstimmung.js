@@ -86,13 +86,17 @@
   // Das Ende ist Pflicht (replacements.py). Das Gerüst bringt deshalb ein
   // Datum mit, das schon passen könnte — in zwei Wochen —, statt eines
   // Platzhalters, den die Feldnavigation nicht als Datum erkennen würde.
-  function skelett() {
+  function endeInZweiWochen() {
     var d = new Date(Date.now() + 14 * 86400000);
     var tag = String(d.getDate()).padStart(2, "0");
     var monat = String(d.getMonth() + 1).padStart(2, "0");
+    return tag + "." + monat + "." + d.getFullYear();
+  }
+
+  function skelett() {
     return (
       "{abstimmung:Titel:1:" +
-      tag + "." + monat + "." + d.getFullYear() +
+      endeInZweiWochen() +
       ":Option A;Option B}"
     );
   }
@@ -100,6 +104,11 @@
   // Die Syntax-Hilfe fügt dasselbe Gerüst ein (wiki-einfuegen.js) — die
   // Datumsrechnung steht deshalb nur hier.
   window.abstimmungGeruest = skelett;
+
+  // {bestellung:Titel:Preis:Ende} — dieselbe Datumsrechnung.
+  window.bestellungGeruest = function () {
+    return "{bestellung:Titel:12,00:" + endeInZweiWochen() + "}";
+  };
 
   // Hidden mirror div for caret pixel position (same technique as the
   // [[Datei:]] autocomplete in intern.js).

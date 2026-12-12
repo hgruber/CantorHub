@@ -167,6 +167,7 @@ urlpatterns = [
     path("mitglied/<int:id>/aenderungen/", views.mitglied_aenderungen, name="mitglied_aenderungen"),
     # Artikel URLs
     path("abstimmung/vote/", views.abstimmung_vote, name="abstimmung_vote"),
+    path("bestellung/abgeben/", views.bestellung_abgeben, name="bestellung_abgeben"),
     path("artikel/", views.article_list, name="article_list"),
     path("artikel/<str:name>/", views.article_view, name="article_view"),
     path("artikel/<str:name>/edit/", views.article_edit, name="article_edit"),

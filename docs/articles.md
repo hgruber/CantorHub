@@ -35,7 +35,8 @@ caret and selects the `${…}` placeholder. `data-block` puts the snippet on its
 the two file pills insert `[[Datei:` alone so the existing file search in `intern.js` supplies the
 name — the media-player pill adds `data-suffix="|Titel"`, which `completeItem()` consumes once to
 close the reference as `[[Datei:<name>|Titel]]`. The poll pill asks `abstimmung.js` for its
-scaffold (`window.abstimmungGeruest`) so the two-week end date is computed in one place.
+scaffold (`window.abstimmungGeruest`) so the two-week end date is computed in one place; the
+card-order pill asks it the same way (`window.bestellungGeruest`).
 
 New articles are created from the `+` in the article-list topbar (`article_list` sets
 `add`/`add_panel_include`). It opens the off-canvas panel `templates/artikel_add_panel.html`,
@@ -216,6 +217,14 @@ and a date that matches the pattern but is no calendar day (`31.02.2026`) leaves
 written. The editor snippet (two weeks out), its field hints and the cheat sheet in `artikel.html`
 all show that form; the legacy import filled the date in for the old articles — `30.06.2026` for
 the bulk, `31.12.2039` for the examples in „Hilfe:Wiki".
+
+`{bestellung:<Titel>:<Preis>:<TT.MM.JJJJ>}` is the card-order widget. `Bestellung` holds one row
+per member and directive (`anzahl`), written with `update_or_create` in `views/bestellung.py` —
+so two members never overwrite each other's line the way a wiki table would, where every edit is
+one new version of the whole text. The list shows name, count and sum plus the total; the
+member's own row sits on top and carries the input (0 removes the order). The price per card is
+part of the directive and formatted by `replacements.betrag_text`. The end date is mandatory for
+the same reason as the poll's, and after it nothing is written, not even on a crafted POST.
 
 The same markup vocabulary — plus the mail-only `{button:…}` directive — is re-implemented for
 mail bodies in `mail_markup.py`; see `mail.md`.

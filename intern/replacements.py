@@ -3,6 +3,7 @@ import locale
 import os
 import re
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 from typing import Union
 
 from intern.app_settings import get_vereinsname_kurz
@@ -511,6 +512,132 @@ def abstimmung(match, request):
     )
 
 
+BESTELLUNG_DIRECTIVE = (
+    r"^{bestellung:([^:]+):(\d+(?:[.,]\d{1,2})?):(\d{1,2}\.\d{1,2}\.\d{4})}"
+)
+
+
+def _parse_preis(value):
+    try:
+        return Decimal(value.replace(",", "."))
+    except (InvalidOperation, AttributeError):
+        return None
+
+
+def betrag_text(betrag):
+    """Ein Betrag in der Schreibweise des Portals: ``24,00 €``."""
+    return f"{betrag:.2f}".replace(".", ",") + " €"
+
+
+def parse_bestellung_directive(text, titel):
+    """Findet die Bestell-Direktive mit dem gegebenen Titel im Artikeltext.
+
+    Liefert (preis, deadline) oder None.
+    """
+    for match in re.finditer(
+        BESTELLUNG_DIRECTIVE, text or "", re.IGNORECASE | re.MULTILINE
+    ):
+        if match.group(1).strip() != titel:
+            continue
+        deadline = _parse_deadline(match.group(3))
+        if deadline is None:
+            # Aufs Muster passend, aber kein Tag im Kalender („31.02.2026“).
+            continue
+        preis = _parse_preis(match.group(2))
+        if preis is None:
+            continue
+        return preis, deadline
+    return None
+
+
+def render_bestellung(request, seite, titel, preis, deadline, outdated=False):
+    """Rendert das Bestell-Widget als HTML-String."""
+    from django.template.loader import render_to_string
+
+    from intern.models import Bestellung
+
+    key = f"{seite}:{titel}"
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", key).strip("-")
+
+    rows = Bestellung.objects.filter(bestellung=key).values(
+        "person_id",
+        "person__first_name",
+        "person__last_name",
+        "person__username",
+        "anzahl",
+    )
+
+    zeilen = []
+    for row in rows:
+        name = f"{row['person__first_name']} {row['person__last_name']}".strip()
+        zeilen.append(
+            {
+                "name": name or row["person__username"],
+                "anzahl": row["anzahl"],
+                "summe": betrag_text(preis * row["anzahl"]),
+                "ist_ich": row["person_id"] == request.user.id,
+            }
+        )
+    # Der eigene Eintrag steht oben, der Rest alphabetisch — so findet man
+    # seine Zeile ohne Suche wieder.
+    zeilen.sort(key=lambda z: (not z["ist_ich"], z["name"].casefold()))
+
+    gesamt_anzahl = sum(z["anzahl"] for z in zeilen)
+    locked = bool(deadline and date.today() > deadline)
+
+    deadline_target = None
+    if deadline:
+        deadline_target = (
+            datetime(deadline.year, deadline.month, deadline.day) + timedelta(days=1)
+        ).isoformat()
+
+    context = {
+        "slug": slug,
+        "seite": seite,
+        "titel": titel,
+        "preis_text": betrag_text(preis),
+        "zeilen": zeilen,
+        "hat_bestellt": any(z["ist_ich"] for z in zeilen),
+        "mein_name": (
+            f"{request.user.first_name} {request.user.last_name}".strip()
+            or request.user.username
+        ),
+        "gesamt_anzahl": gesamt_anzahl,
+        "gesamt_summe": betrag_text(preis * gesamt_anzahl),
+        "locked": locked,
+        "outdated": outdated,
+        "deadline": deadline,
+        "deadline_target": deadline_target,
+    }
+    return render_to_string("_bestellung.html", context, request=request)
+
+
+def bestellung(match, request):
+    if request is None:
+        return ""
+    seite = request.resolver_match.kwargs.get("name", "")
+    titel = match.group(1).strip()
+    deadline = _parse_deadline(match.group(3))
+    preis = _parse_preis(match.group(2))
+    if deadline is None or preis is None:
+        # Die Zeile bleibt im Artikel stehen, wie sie geschrieben wurde.
+        return match.group(0)
+
+    # Bestellen ist nur in der aktuellen Artikelversion möglich.
+    outdated = False
+    version_param = request.GET.get("version")
+    if version_param:
+        from intern.models import Artikel
+
+        latest = Artikel.objects.filter(name=seite).order_by("-version").first()
+        if latest and str(latest.version) != str(version_param):
+            outdated = True
+
+    return render_bestellung(
+        request, seite, titel, preis, deadline, outdated=outdated
+    )
+
+
 # Legacy read-only results directive: {auswertung:<key>:<num>}
 # where <key> is the full Abstimmung name (may itself contain colons).
 AUSWERTUNG_DIRECTIVE = r"^{auswertung:(.+):\d+\}"
@@ -705,6 +832,7 @@ def apply_replacements(text, request=None, titel_heben=False):
 
     FULLTEXT_REPLACEMENTS = [
         (ABSTIMMUNG_DIRECTIVE, lambda match: abstimmung(match, request)),
+        (BESTELLUNG_DIRECTIVE, lambda match: bestellung(match, request)),
         (AUSWERTUNG_DIRECTIVE, lambda match: auswertung(match, request)),
     ]
 

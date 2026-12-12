@@ -3235,6 +3235,102 @@ class AbstimmungOhneEndeTest(SimpleTestCase):
         self.assertEqual(self._pruefen(""), [])
 
 
+class BestellungDirektiveTest(SimpleTestCase):
+    """Die ``{bestellung:…}``-Direktive — Preis und Ende aus dem Artikeltext.
+
+    Reine Textarbeit, kein Datenbankzugriff. Wie bei der Abstimmung ist das
+    Ende Pflicht: ohne Datum bliebe die Bestellung für immer offen.
+    """
+
+    def test_mit_preis_und_ende_wird_gelesen(self):
+        from decimal import Decimal
+
+        from intern.replacements import parse_bestellung_directive
+
+        self.assertEqual(
+            parse_bestellung_directive("{bestellung:Karten:12,50:31.12.2027}", "Karten"),
+            (Decimal("12.50"), date(2027, 12, 31)),
+        )
+
+    def test_punkt_als_dezimaltrenner(self):
+        from decimal import Decimal
+
+        from intern.replacements import parse_bestellung_directive
+
+        self.assertEqual(
+            parse_bestellung_directive("{bestellung:Karten:12.50:31.12.2027}", "Karten"),
+            (Decimal("12.50"), date(2027, 12, 31)),
+        )
+
+    def test_ohne_ende_kein_treffer(self):
+        from intern.replacements import parse_bestellung_directive
+
+        self.assertIsNone(
+            parse_bestellung_directive("{bestellung:Karten:12,00}", "Karten")
+        )
+
+    def test_unmoegliches_datum_zaehlt_nicht(self):
+        from intern.replacements import parse_bestellung_directive
+
+        self.assertIsNone(
+            parse_bestellung_directive("{bestellung:Karten:12,00:31.02.2027}", "Karten")
+        )
+
+    def test_titel_muss_passen(self):
+        from intern.replacements import parse_bestellung_directive
+
+        self.assertIsNone(
+            parse_bestellung_directive("{bestellung:Karten:12,00:31.12.2027}", "Andere")
+        )
+
+    def test_unmoegliches_datum_bleibt_rohtext(self):
+        from unittest.mock import Mock
+
+        from intern.replacements import BESTELLUNG_DIRECTIVE, bestellung
+
+        zeile = "{bestellung:Karten:12,00:31.02.2027}"
+        treffer = re.match(BESTELLUNG_DIRECTIVE, zeile, re.IGNORECASE)
+        request = Mock()
+        request.resolver_match.kwargs = {"name": "Seite"}
+
+        self.assertEqual(bestellung(treffer, request), zeile)
+
+
+class BestellungBetragTest(SimpleTestCase):
+    """Die Betragsschreibweise des Widgets: Komma, zwei Stellen, Euro."""
+
+    def test_betrag_wird_deutsch_geschrieben(self):
+        from decimal import Decimal
+
+        from intern.replacements import betrag_text
+
+        self.assertEqual(betrag_text(Decimal("24")), "24,00 €")
+        self.assertEqual(betrag_text(Decimal("12.5")), "12,50 €")
+
+
+class BestellungConstraintTest(SimpleTestCase):
+    """Genau eine Zeile pro Mitglied und Direktive.
+
+    ``views/bestellung.py`` schreibt mit ``update_or_create``; ohne den
+    Constraint könnten zwei gleichzeitige POSTs zwei Zeilen anlegen und die
+    Gesamtsumme zählte die Karten doppelt.
+    """
+
+    def test_eine_zeile_pro_mitglied_und_direktive(self):
+        from intern.models import Bestellung
+
+        constraints = list(Bestellung._meta.constraints)
+        self.assertEqual(len(constraints), 1)
+        [constraint] = constraints
+        self.assertEqual(tuple(constraint.fields), ("person", "bestellung"))
+
+    def test_index_fuer_die_liste(self):
+        from intern.models import Bestellung
+
+        felder = [tuple(index.fields) for index in Bestellung._meta.indexes]
+        self.assertIn(("bestellung", "person"), felder)
+
+
 class ZusageOptionenTest(SimpleTestCase):
     """Der Optionskatalog (``intern/zusage.py``) — die Drift-Bremse.
 

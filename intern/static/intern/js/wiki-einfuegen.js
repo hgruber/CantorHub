@@ -57,10 +57,11 @@
     if (!ta) return;
 
     var muster = knopf.dataset.einfuegen || "";
-    if (knopf.dataset.geruest === "abstimmung" && window.abstimmungGeruest) {
+    var geruest = knopf.dataset.geruest;
+    if (geruest && window[geruest + "Geruest"]) {
       // Das Gerüst kommt mit dem Ende in zwei Wochen aus abstimmung.js; der
       // erste „Titel“ darin ist der Titelplatz und wird markiert.
-      muster = window.abstimmungGeruest().replace("Titel", "${Titel}");
+      muster = window[geruest + "Geruest"]().replace("Titel", "${Titel}");
     }
 
     var ergebnis = einfuegen(ta.value, ta.selectionStart, ta.selectionEnd, muster, {

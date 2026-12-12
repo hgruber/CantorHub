@@ -860,6 +860,34 @@ class Abstimmung(models.Model):
         ]
 
 
+class Bestellung(models.Model):
+    """Die Anzahl Karten, die ein Mitglied für eine Aufführung bestellt.
+
+    ``bestellung`` ist der Schlüssel ``"seite:titel"`` aus der Direktive im
+    Artikeltext (``intern/replacements.py``) — wie bei ``Abstimmung`` lebt die
+    Bestellung im Text, nicht in einer eigenen Zeile. Genau eine Zeile pro
+    Mitglied und Direktive; ``views/bestellung.py`` ändert die Anzahl, 0 hebt
+    die Bestellung auf.
+    """
+
+    person = models.ForeignKey("User", on_delete=models.CASCADE)
+    bestellung = models.CharField(max_length=256)
+    anzahl = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name_plural = "Bestellungen"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["person", "bestellung"],
+                name="uniq_bestellung_person",
+            )
+        ]
+        indexes = [
+            # Für die Liste im Widget (filter nach ``bestellung``).
+            models.Index(fields=["bestellung", "person"]),
+        ]
+
+
 class Standort(models.Model):
     """Live location shared voluntarily by a member."""
     person = models.OneToOneField("User", on_delete=models.CASCADE)

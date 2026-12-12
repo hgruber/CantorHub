@@ -1414,7 +1414,7 @@ tr[data-href] { cursor: pointer; }
    Tabellen mit eigener Zeilenfaerbung stehen in der :not()-Liste. Die
    Mitgliederliste stand frueher hier, faerbt ihre Zeilen aber nicht mehr —
    die Stimme sitzt jetzt im Balken (siehe .row-stimme-*). */
-:where(table:not(.wiki-table, .perm-matrix, .diff-unified, .diff))
+:where(table:not(.wiki-table, .perm-matrix, .diff-unified, .diff, .bestellung-tabelle))
     tbody tr:nth-child(even) td { background: var(--bg-row-alt); }
 
 tbody tr:hover td { background: var(--bg-row-hover); }
@@ -6863,6 +6863,84 @@ tbody tr.zeile-markiert td:first-child {
 }
 .abstimmung-readonly .abstimmung-result {
     margin-left: 0;
+}
+
+/* Bestellung (Kartenbestellung in articles) */
+.bestellung {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    margin: 16px 0;
+}
+.bestellung-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--t3);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin: 0 0 10px;
+}
+.bestellung-tabelle {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+}
+.bestellung-tabelle th {
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    color: var(--t3);
+    text-align: left;
+    padding: 0 8px 4px;
+    border-bottom: 1px solid var(--border);
+}
+.bestellung-tabelle td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--t1);
+}
+.bestellung-tabelle th:first-child,
+.bestellung-tabelle td:first-child { padding-left: 0; }
+.bestellung-tabelle th:last-child,
+.bestellung-tabelle td:last-child { padding-right: 0; }
+.bestellung-tabelle .zahl {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.bestellung-tabelle tr.is-mine td { background: var(--brand-light); }
+.bestellung-tabelle tr.is-mine:hover td { background: var(--brand-light); }
+.bestellung-tabelle tfoot td {
+    font-weight: 700;
+    border-bottom: none;
+}
+.bestellung-tabelle .bestellung-input {
+    width: 6ch;
+    text-align: right;
+    padding: 6px;
+}
+.bestellung-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+.bestellung-preis {
+    font-size: var(--fs-xs);
+    color: var(--t3);
+}
+.bestellung-hinweis {
+    margin: 8px 0 0;
+    font-size: var(--fs-2xs);
+    color: var(--t3);
+}
+@media (pointer: coarse) {
+    .bestellung-tabelle .bestellung-input { min-height: 44px; }
 }
 
 /* === Konzert Download Menu === */

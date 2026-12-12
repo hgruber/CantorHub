@@ -96,6 +96,18 @@ Beispiel für eine Terminsuche:
 Bei sehr vielen Vorschlägen sortiert eine Auswertung sie nach Stimmen. Anzugeben sind der Artikel, der Name der Abstimmung und die Mindestzahl an Stimmen:
  {auswertung:Name des Artikels:Name der Abstimmung:1}
 
+=== Kartenbestellungen ===
+Für ein Konzert sammelt eine Kartenbestellung die Bestellungen der Mitglieder. Jede und jeder trägt die eigene Anzahl direkt im Artikel ein; die Liste zeigt Name, Anzahl und Summe.
+ {bestellung:Name:Preis:Ende}
+* '''Name''' — der Name der Bestellung, eindeutig in diesem Artikel.
+* '''Preis''' — der Preis für eine Karte in Euro, mit Komma, zum Beispiel 12,00.
+* '''Ende''' — das Datum, bis zu dem bestellt wird, als TT.MM.JJJJ. Danach ist die Liste nur noch lesbar.
+
+Beispiel:
+ {bestellung:Weihnachtskonzert:12,00:31.12.2039}
+
+Die eigene Zeile steht oben und trägt das Eingabefeld; 0 Karten hebt die Bestellung wieder auf.
+
 === Platzhalter ===
 Diese Wörter in geschweiften Klammern ersetzt das Portal beim Anzeigen durch den passenden Wert — für jeden Leser seinen eigenen. Die Hilfe-Artikel nutzen sie, damit dort immer die richtige Adresse steht.
 <<PLATZHALTER>>

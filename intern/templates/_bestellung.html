@@ -1,0 +1,74 @@
+<div id="bestellung-{{ slug }}" class="bestellung">
+  <h3 class="bestellung-title">
+    <span>{{ titel }}</span>
+    {% if deadline_target and not locked %}
+    <span class="abstimmung-countdown" data-deadline="{{ deadline_target }}"></span>
+    {% endif %}
+  </h3>
+
+  <form class="bestellung-form"
+        hx-post="{% url 'bestellung_abgeben' %}"
+        hx-target="#bestellung-{{ slug }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="seite" value="{{ seite }}">
+    <input type="hidden" name="titel" value="{{ titel }}">
+
+    <table class="bestellung-tabelle">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col" class="zahl">Karten</th>
+          <th scope="col" class="zahl">Summe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for zeile in zeilen %}
+        <tr{% if zeile.ist_ich %} class="is-mine"{% endif %}>
+          <td class="bestellung-name">{{ zeile.name }}</td>
+          <td class="zahl">
+            {% if zeile.ist_ich and not locked and not outdated %}
+            <input type="number" class="bestellung-input" name="anzahl"
+                   min="0" max="999" value="{{ zeile.anzahl }}"
+                   inputmode="numeric" aria-label="Deine Anzahl Karten">
+            {% else %}{{ zeile.anzahl }}{% endif %}
+          </td>
+          <td class="zahl">{{ zeile.summe }}</td>
+        </tr>
+        {% endfor %}
+        {% if not hat_bestellt and not locked and not outdated %}
+        <tr class="is-mine">
+          <td class="bestellung-name">{{ mein_name }}</td>
+          <td class="zahl">
+            <input type="number" class="bestellung-input" name="anzahl"
+                   min="0" max="999" value=""
+                   inputmode="numeric" aria-label="Deine Anzahl Karten">
+          </td>
+          <td class="zahl">–</td>
+        </tr>
+        {% endif %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Gesamt</td>
+          <td class="zahl">{{ gesamt_anzahl }}</td>
+          <td class="zahl">{{ gesamt_summe }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="bestellung-footer">
+      <span class="bestellung-preis">{{ preis_text }} je Karte</span>
+      {% if not locked and not outdated %}
+      <button type="submit" class="btn btn-sm">Speichern</button>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if locked %}
+  <p class="abstimmung-locked">Bestellung beendet am {{ deadline|date:"d.m.Y" }}.</p>
+  {% elif outdated %}
+  <p class="abstimmung-locked">Bestellen ist nur in der aktuellen Artikelversion möglich.</p>
+  {% else %}
+  <p class="bestellung-hinweis">0 Karten hebt Deine Bestellung auf.</p>
+  {% endif %}
+</div>

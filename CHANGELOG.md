@@ -11,6 +11,7 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 
 ### Hinzugefügt
 
+- Artikel: Mit `{bestellung:Titel:Preis:Ende}` sammelt ein Artikel Kartenbestellungen für eine Aufführung. Jedes Mitglied trägt nur die eigene Anzahl ein, und die Liste zeigt Name, Anzahl und Summe samt Gesamtsumme; nach dem Ende-Datum ist sie nur noch lesbar.
 - Videokonferenz: Der Eintrag „Anruf“ in der Seitenleiste ruft alle Mitglieder mit geöffnetem Portal; sie bekommen ein Fenster mit Annehmen oder Ablehnen und einen Klingelton, und alle Angenommenen treffen sich in einem gemeinsamen Raum. Die Medien laufen über einen selbst betriebenen LiveKit-Dienst, CantorHub speichert weder Bild noch Ton. Einrichtung, Grenzen und Datenschutz stehen in `docs/video.md`.
 - Videokonferenz: Ein eigener coturn lässt sich als TURN-Fallback anbinden; CantorHub erzeugt dafür kurzlebige Zugangsdaten aus einem Shared Secret, das den Server nie verlässt.
 

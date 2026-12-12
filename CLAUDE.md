@@ -78,7 +78,8 @@ ejabberd admin) are listed in `INSTALL.md`.
 
 All application logic lives in the `intern/` app; `config/` holds only settings and URL routing.
 Views are split into domain modules under `intern/views/` (`auth.py`, `files.py`, `folders.py`,
-`forums.py`, `titel.py`, `termine.py`, `mitglieder.py`, `artikel.py`, `karte.py`, `orte.py`,
+`forums.py`, `titel.py`, `termine.py`, `mitglieder.py`, `artikel.py`, `bestellung.py`,
+`karte.py`, `orte.py`,
 `gallerie.py`, `auftritte.py`, `auslieferungen.py`, `konfiguration.py`, `sicherung.py`, `notify.py`,
 `anruf.py`). The package's `__init__.py`
 re-exports all public views, so `urls.py` uses `views.forum_list` etc. unchanged.
@@ -188,6 +189,7 @@ second template engine `startseite`, which looks in `DATEN/startseite/` first; i
 | `LiedDatei` | One file of a song with its role (`liedrollen.py`); unique per `(lied, rolle)` |
 | `Zusage` | Per-member attendance response to an event |
 | `Abstimmung` | Voting records |
+| `Bestellung` | Per-member card order of a `{bestellung:…}` directive in an article |
 | `DateiVersion` | A superseded revision of a file (path + metadata; the blob stays put) |
 | `FolderPermission` | Folder access by group, per axis — **no rule inherits the parent's** |
 | `Konfiguration` | The runtime key/value settings table |
