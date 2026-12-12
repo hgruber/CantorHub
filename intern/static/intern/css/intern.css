@@ -4671,7 +4671,14 @@ span.not_found {
     cursor: pointer;
     border-radius: var(--r-sm);
 }
-.ae-cheat:hover { color: var(--brand-text); }
+/* Gegen das globale button:hover, das dem textgleichen Knopf eine
+   Markenflaeche und einen Schatten gibt. In Hell ist --brand-text gleich
+   --brand-dark, die Beschriftung verschwände also auf der Flaeche. */
+.ae-cheat:hover {
+    background: none;
+    box-shadow: none;
+    color: var(--brand-text);
+}
 .ae-cheat:focus-visible {
     outline: 2px solid var(--brand-dark);
     outline-offset: 2px;

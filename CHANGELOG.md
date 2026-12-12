@@ -7,6 +7,12 @@ folgen [semantischer Versionierung](https://semver.org/lang/de/). Ein Eintrag sa
 drei Sätzen, *was* sich ändert — wie es dazu kam, steht im Commit. Wie eine Auslieferung
 freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INSTALL.md`.
 
+## Unveröffentlicht
+
+### Behoben
+
+- Artikel-Editor: In der Syntax-Hilfe bleibt die Beschriftung der Knöpfe beim Überfahren sichtbar; der Knopf bekommt keine Markenfläche mehr, die im hellen Thema Schrift und Hintergrund gleich färbte.
+
 ## v1.2.9 — 2026-12-12
 
 ### Hinzugefügt
