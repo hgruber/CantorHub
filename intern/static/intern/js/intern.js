@@ -1748,7 +1748,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (bilder) {
           ordner.push({ label: `Alle ${bilder} Bilder als Galerie anzeigen`, icon: ICON.galerie,
-                        action: () => { window.location.href = "/intern/gallerie/" + id + "/"; }});
+                        action: () => { window.location.href = "/intern/galerie/" + id + "/"; }});
         }
       }
 

@@ -1,5 +1,5 @@
 /**
- * gallerie.js — Lightbox for the CantorHub image gallery.
+ * galerie.js — Lightbox for the CantorHub image gallery.
  *
  * Vanilla JS, no dependencies. Load with the `defer` attribute.
  * Reads image data from data-* attributes on each .gallery-cell button

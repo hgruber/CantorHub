@@ -40,7 +40,7 @@ SEITEN = [
     ("Forum-Poll", "/intern/forum/{forum}/get/"),
     ("Benachrichtigungen", "/intern/notify/"),
     ("Ordner", "/intern/ordner/{ordner}/"),
-    ("Galerie", "/intern/gallerie/{bildordner}/"),
+    ("Galerie", "/intern/galerie/{bildordner}/"),
     ("Karte", "/intern/karte/"),
     ("Ortliste", "/intern/ort/"),
     ("Homepage", "/"),

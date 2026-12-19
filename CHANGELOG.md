@@ -12,6 +12,7 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 ### Geändert
 
 - Layout: Kopfleiste, Termin-Banner und die festen Aktionsleisten enden mit ihrer Fläche auf gedeckelten Seiten an derselben rechten Kante wie der Inhalt. Kalender und Forum-Suche sind auf 1400 px, der Artikel-Editor auf 824 px und die Änderungsseite auf 1100 px begrenzt; die Karte bleibt mitsamt Kopfleiste und Banner absichtlich randlos.
+- Galerie: Die Adresse der Bildergalerie heißt jetzt `/intern/galerie/<ordner_id>/`; die Schreibweise „Gallerie“ ist aus Pfad, Code und Dokumentation entfernt.
 
 ### Behoben
 

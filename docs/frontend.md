@@ -30,7 +30,7 @@ group when the list is sorted by voice.
 | `/intern/titel/<id>/edit/` | `titel_edit` | `titel_edit.html` |
 | `/intern/mitglied/<id>/` | `member_view` | `mitglied.html` |
 | `/intern/mitglied/<id>/edit/` | `member_edit` | `member_edit.html` |
-| `/intern/gallerie/<ordner_id>/` | `gallerie_view` | `gallerie.html` |
+| `/intern/galerie/<ordner_id>/` | `galerie_view` | `galerie.html` |
 
 Detail pages use the `.detail-page` / `.detail-card` CSS layout (2-column card grid, single
 column on mobile). Edit pages use the `.wiki` container with `.form-grid`.

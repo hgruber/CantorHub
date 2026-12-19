@@ -3,8 +3,8 @@
 {% load static %}
 
 {% block extra_js %}
-<link rel="stylesheet" href="{% static 'intern/css/gallerie.css' %}">
-<script src="{% static 'intern/js/gallerie.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'intern/css/galerie.css' %}">
+<script src="{% static 'intern/js/galerie.js' %}" defer></script>
 {% endblock %}
 
 {% block topbar_actions_extra %}
@@ -19,7 +19,7 @@
   <p class="gallery-empty">Keine Dateien in diesem Ordner.</p>
   {% else %}
   <div class="gallery-grid" id="gallery-grid">
-    {% include "gallerie_cells.html" %}
+    {% include "galerie_cells.html" %}
   </div>
   {% if has_more %}
   <div id="gallery-sentinel" class="table-sentinel" data-next-offset="{{ next_offset }}"></div>

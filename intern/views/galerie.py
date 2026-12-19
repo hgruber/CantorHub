@@ -12,13 +12,13 @@ from intern.views._pagination import ist_nachladen, nachlade_antwort, parse_offs
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["gallerie_view"]
+__all__ = ["galerie_view"]
 
 _GALLERY_PAGE_SIZE = 48
 
 
 @login_required
-def gallerie_view(request, ordner_id):
+def galerie_view(request, ordner_id):
     folder = get_object_or_404(Folder, pk=ordner_id)
     if not is_folder_visible(request.user, folder):
         raise Http404
@@ -77,10 +77,10 @@ def gallerie_view(request, ordner_id):
     page_items = window[:_GALLERY_PAGE_SIZE] if has_more else window
 
     if ist_nachladen(request):
-        return nachlade_antwort("gallerie_cells.html", {"items": page_items},
+        return nachlade_antwort("galerie_cells.html", {"items": page_items},
                                 has_more, offset + _GALLERY_PAGE_SIZE)
 
-    return render(request, "gallerie.html", {
+    return render(request, "galerie.html", {
         "folder": folder,
         "items": page_items,
         "has_more": has_more,

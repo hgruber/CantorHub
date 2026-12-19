@@ -348,7 +348,7 @@ row:
   linking to `datei_view`.
 - **On a folder row** — `data-audios` / `data-bilder` carry how many audio files and images
   lie **directly** in that folder, so an entry only appears when there is something to do:
-  play them in order, play them shuffled, or open `gallerie_view`.
+  play them in order, play them shuffled, or open `galerie_view`.
 - **For the folder currently open** there is no row, so the topbar takes over: the gallery
   button (`gallery_url`), plus the generic play menu in `base.html` filled by `folder_view`
   (`play_menu`, `ordner_playlist_count`, and `playlists` under the key `ordner`). That menu's
@@ -364,10 +364,10 @@ row:
 
 A folder row's playlist is fetched on click from `folder_playlist`
 (`/intern/ordner/<pk>/playlist/`) instead of being embedded — rendering the playlist of every
-visible subfolder would bloat the listing. It guards access exactly like `gallerie_view`
+visible subfolder would bloat the listing. It guards access exactly like `galerie_view`
 (`is_folder_visible` **and** `folder_access`, else 404).
 
-Scope is deliberately **not** recursive anywhere here, matching `gallerie_view` — unlike the
+Scope is deliberately **not** recursive anywhere here, matching `galerie_view` — unlike the
 size and item counts in the same table, which do walk the subtree. Playback goes through
 `window.startPlayQueue(items, shuffle)`, the mini-player's queue entry point, i.e. the same
 `playQueue()` behind `startPlaylist`/`startPlaylistType`.

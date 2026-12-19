@@ -80,7 +80,7 @@ All application logic lives in the `intern/` app; `config/` holds only settings 
 Views are split into domain modules under `intern/views/` (`auth.py`, `files.py`, `folders.py`,
 `forums.py`, `titel.py`, `termine.py`, `mitglieder.py`, `artikel.py`, `bestellung.py`,
 `karte.py`, `orte.py`,
-`gallerie.py`, `auftritte.py`, `auslieferungen.py`, `konfiguration.py`, `sicherung.py`, `notify.py`,
+`galerie.py`, `auftritte.py`, `auslieferungen.py`, `konfiguration.py`, `sicherung.py`, `notify.py`,
 `anruf.py`). The package's `__init__.py`
 re-exports all public views, so `urls.py` uses `views.forum_list` etc. unchanged.
 

@@ -8,7 +8,7 @@ from .aufgaben import *
 from .auslieferungen import *
 from .bestellung import *
 from .einrichtung import *
-from .gallerie import *
+from .galerie import *
 from .gruppen import *
 from .files import *
 from .folders import *

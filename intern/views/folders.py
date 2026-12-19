@@ -723,7 +723,7 @@ def folder_view(request, pk):
     has_images = current is not None and any(
         (r.get("mime") or "").startswith("image/") for r in files_list
     )
-    gallery_url = reverse("gallerie_view", args=[original_pk]) if has_images else None
+    gallery_url = reverse("galerie_view", args=[original_pk]) if has_images else None
 
     return render(
         request,
@@ -779,7 +779,7 @@ def folder_playlist(request, pk):
 
     Das Kontextmenü einer Ordnerzeile holt sie erst beim Klick — die Playlists
     aller sichtbaren Unterordner mitzurendern, blähte die Ordneransicht auf.
-    Wie `gallerie_view` betrifft das nur die direkt enthaltenen Dateien, und die
+    Wie `galerie_view` betrifft das nur die direkt enthaltenen Dateien, und die
     Reihenfolge ist die der unsortierten Ordneransicht (nach Name)."""
     folder = get_object_or_404(Folder, pk=pk)
     if not is_folder_visible(request.user, folder):
