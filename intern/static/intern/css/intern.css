@@ -6226,6 +6226,21 @@ tbody tr.zeile-markiert td:first-child {
 .wiki-autocomplete.active {
     display: block;
 }
+.wiki-autocomplete--galerie {
+    min-width: min(260px, calc(100vw - 16px));
+    max-width: min(420px, calc(100vw - 16px));
+}
+.wiki-autocomplete--galerie .wiki-autocomplete-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+.wiki-autocomplete-hinweis {
+    padding: 8px 12px;
+    color: var(--t3);
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+}
 .wiki-autocomplete-item {
     display: block;
     width: 100%;
@@ -6246,6 +6261,12 @@ tbody tr.zeile-markiert td:first-child {
 .wiki-autocomplete-item.selected {
     background: var(--bg-row-hover);
     color: var(--t1);
+}
+@media (pointer: coarse) {
+    .wiki-autocomplete--galerie .wiki-autocomplete-item {
+        min-height: 44px;
+        padding-block: 12px;
+    }
 }
 
 /* Live syntax guide for the {abstimmung:...} editor helper */

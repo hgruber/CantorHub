@@ -90,6 +90,10 @@
               data-einfuegen="[[Datei:"><code>[[Datei:Name]]</code> Datei einbetten</button>
       <button type="button" class="ae-cheat" title="Medienplayer einfügen — Namen aus der Liste wählen"
               data-einfuegen="[[Datei:" data-suffix="|Titel"><code>[[Datei:Song.mp3|Titel]]</code> Medienplayer</button>
+      <button type="button" class="ae-cheat" title="Galerie verlinken — Ordner aus der Liste wählen"
+              data-einfuegen="[[Galerie:${Ordner-ID}]]"
+              data-auswahl-url="{% url 'galerie_ordner' %}"
+              aria-haspopup="true" aria-expanded="false"><code>[[Galerie:18]]</code> Galerie</button>
       <button type="button" class="ae-cheat" title="Internen Link einfügen"
               data-einfuegen="[[${Artikel}]]" data-umschliessen><code>[[Artikel]]</code> Interner Link</button>
       <button type="button" class="ae-cheat" title="Externen Link einfügen"

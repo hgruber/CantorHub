@@ -12,6 +12,7 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 ### Hinzugefügt
 
 - Wiki: Mit `[[Galerie:<Ordner-ID>|Name]]` verlinkt ein Artikel oder Forenbeitrag auf die Galerie eines Ordners; ohne Namen zeigt der Link den Ordnernamen.
+- Artikel-Editor: Die Syntax-Hilfe hat einen Galerie-Knopf, der die zuletzt angelegten Ordner mit ausschließlich Bildern zur Auswahl öffnet und den passenden Galerie-Link einfügt.
 
 ### Geändert
 

@@ -68,6 +68,7 @@ urlpatterns = [
     path("file-search/", views.file_search, name="file_search"),
     path("article-search/", views.article_search, name="article_search"),
     path("galerie/<int:ordner_id>/", views.galerie_view, name="galerie_view"),
+    path("galerie-ordner/", views.galerie_ordner, name="galerie_ordner"),
     path("ordner/<int:pk>/", views.folder_view, name="folder_view"),
     path("ordner/<int:pk>/berechtigungen/", views.folder_permissions, name="folder_permissions"),
     path("ordner/<int:pk>/neu/", views.folder_create, name="folder_create"),

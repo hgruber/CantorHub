@@ -4163,6 +4163,54 @@ class SyntaxhilfeTest(SimpleTestCase):
     def test_einfuegeskript_ist_eingebunden(self):
         self.assertIn("intern/js/wiki-einfuegen.js", self._leiste())
 
+    def test_galerie_pille_waehlt_einen_ordner(self):
+        leiste = self._leiste()
+        self.assertIn("[[Galerie:${Ordner-ID}]]", leiste)
+        self.assertIn("data-auswahl-url=\"{% url 'galerie_ordner' %}\"", leiste)
+
+
+class GalerieOrdnerAuswahlTest(SimpleTestCase):
+    """Die Ordnerliste der Galerie-Pille: nur Ordner mit lauter Bildern,
+    jüngste zuerst."""
+
+    def test_nur_bildordner_und_juengste_zuerst(self):
+        from datetime import datetime
+
+        from intern.views.galerie import _bildordner_waehlen
+
+        ordner = [
+            (1, "Fotos alt", datetime(2025, 1, 1)),
+            (2, "Fotos neu", datetime(2026, 6, 1)),
+            (3, "Gemischtes", datetime(2026, 7, 1)),
+            (4, "Leer", datetime(2026, 8, 1)),
+        ]
+        zaehler = [
+            {"folder_id": 1, "gesamt": 2, "bilder": 2},
+            {"folder_id": 2, "gesamt": 5, "bilder": 5},
+            {"folder_id": 3, "gesamt": 2, "bilder": 1},
+        ]
+        auswahl = _bildordner_waehlen(ordner, zaehler, 10)
+        self.assertEqual([o[0] for o in auswahl], [2, 1])
+
+    def test_grenze(self):
+        from datetime import datetime
+
+        from intern.views.galerie import _bildordner_waehlen
+
+        ordner = [(i, f"Fotos {i}", datetime(2026, 1, i)) for i in range(1, 5)]
+        zaehler = [{"folder_id": i, "gesamt": 1, "bilder": 1} for i in range(1, 5)]
+        self.assertEqual(
+            [o[0] for o in _bildordner_waehlen(ordner, zaehler, 2)], [4, 3]
+        )
+
+    def test_ordnerliste_ist_nur_angemeldet(self):
+        from django.urls import reverse
+
+        from intern.views import galerie
+
+        self.assertEqual(reverse("galerie_ordner"), "/intern/galerie-ordner/")
+        self.assertTrue(hasattr(galerie.galerie_ordner, "__wrapped__"))
+
 
 class ArtikelVorschauTest(SimpleTestCase):
     """Der Umschalter Bearbeiten/Vorschau im Artikel-Editor.

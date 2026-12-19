@@ -36,7 +36,11 @@ the two file pills insert `[[Datei:` alone so the existing file search in `inter
 name — the media-player pill adds `data-suffix="|Titel"`, which `completeItem()` consumes once to
 close the reference as `[[Datei:<name>|Titel]]`. The poll pill asks `abstimmung.js` for its
 scaffold (`window.abstimmungGeruest`) so the two-week end date is computed in one place; the
-card-order pill asks it the same way (`window.bestellungGeruest`).
+card-order pill asks it the same way (`window.bestellungGeruest`). The gallery pill fetches
+`galerie_ordner` (`/intern/galerie-ordner/`) on click: the ten most recently created readable
+folders whose direct files are all images (Backstage hidden for non-webmasters). Choosing one
+inserts `[[Galerie:<id>]]`; the last entry falls back to the hand-editable
+`[[Galerie:${Ordner-ID}]]` placeholder.
 
 New articles are created from the `+` in the article-list topbar (`article_list` sets
 `add`/`add_panel_include`). It opens the off-canvas panel `templates/artikel_add_panel.html`,
