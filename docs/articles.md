@@ -96,8 +96,9 @@ same level as the title.
 code blocks, indentation, notes, external links, and `[[Datei:name.pdf]]` file links resolved
 against filer by **name**. `internal_links` must use `filter().first()`, not `get()` — a file
 linked into several folders has several rows (see `files.md`). `[[Ordner:<id>|Name]]` links a
-folder by its id; without `|Name` it shows the folder's name (one query). It only builds the link —
-read access is decided by `folder_view`. Forum messages use the same markup, so both work there too.
+folder by its id, `[[Galerie:<id>|Name]]` the gallery view of the same folder; without `|Name`
+both show the folder's name (one query). They only build the link — read access is decided by
+`folder_view` or `galerie_view`. Forum messages use the same markup, so both work there too.
 
 Every line is HTML-escaped **before** any rule runs (the XSS fix of June 2026), and three rules
 depend on that:

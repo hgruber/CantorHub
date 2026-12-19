@@ -58,6 +58,10 @@ Auf einen Ordner verlinkst Du mit seiner Nummer aus der Adresse (…/intern/ordn
  [[Ordner:18]]
  [[Ordner:18|Noten fürs Sommerkonzert]]
 
+Auf die Galerie eines Ordners verlinkst Du genauso mit seiner Nummer. Die Galerie zeigt die Bilder und Dateien, die direkt in diesem Ordner liegen.
+ [[Galerie:18]]
+ [[Galerie:18|Fotos vom Sommerkonzert]]
+
 === Tabellen ===
  ! Stimme ! Probe
  | Sopran | Raum 1

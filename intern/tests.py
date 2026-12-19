@@ -8720,6 +8720,24 @@ class WikiMarkupTest(SimpleTestCase):
         self.assertIn('class="not_found"', out)
         self.assertNotIn("<a ", out)
 
+    def test_galerie_link_mit_namen(self):
+        for request in (True, False):  # Artikel und Forum
+            out = self._rendern("Siehe [[Galerie:18|Fotos vom Konzert]].", request=request)
+            self.assertIn('<a href="/intern/galerie/18/">Fotos vom Konzert</a>', out)
+
+    def test_galerie_link_ohne_namen_zeigt_ordnernamen(self):
+        from filer.models import Folder
+        with mock.patch.object(Folder.objects, "filter") as filt:
+            filt.return_value.first.return_value = SimpleNamespace(name="Sommerkonzert 2026")
+            out = self._rendern("[[Galerie:18]]")
+        filt.assert_called_once_with(pk=18)
+        self.assertIn('<a href="/intern/galerie/18/">Sommerkonzert 2026</a>', out)
+
+    def test_galerie_link_ungueltig(self):
+        out = self._rendern("[[Galerie:abc|Fotos]]")
+        self.assertIn('class="not_found"', out)
+        self.assertNotIn("<a ", out)
+
 
 class HilfeArtikelTest(SimpleTestCase):
     """Die mitgelieferten Hilfe-Artikel sind in sich stimmig."""

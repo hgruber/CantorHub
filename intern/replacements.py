@@ -712,9 +712,13 @@ def internal_links(match, request):
                 f'<span title="{html.escape(str(e))}" class="not_found">⚠️ Datei: {html.escape(name)}</span>'
             )
 
-    elif match.group(2) == "Ordner:":
-        # Nur der Link: ob der Ordner lesbar ist, entscheidet `folder_view`.
-        # Ohne `|Name` zeigt der Link den Ordnernamen, das kostet eine Abfrage.
+    elif match.group(2) in ("Ordner:", "Galerie:"):
+        # Nur der Link: ob der Ordner lesbar ist, entscheiden `folder_view`
+        # bzw. `galerie_view`. Ohne `|Name` zeigt der Link den Ordnernamen,
+        # das kostet eine Abfrage.
+        galerie = match.group(2) == "Galerie:"
+        ziel = "galerie" if galerie else "ordner"
+        bezeichnung = "Galerie" if galerie else "Ordner"
         pk = match.group(4).strip()
         anzeige = match.group(6)
         if pk.isdigit() and not anzeige:
@@ -724,10 +728,10 @@ def internal_links(match, request):
             anzeige = html.escape(ordner.name) if ordner else None
         if not pk.isdigit() or not anzeige:
             return (
-                f'<span title="Ordner nicht gefunden" class="not_found">'
-                f'⚠️ Ordner: {pk}</span>'
+                f'<span title="{bezeichnung} nicht gefunden" class="not_found">'
+                f'⚠️ {bezeichnung}: {pk}</span>'
             )
-        return f'<a href="/intern/ordner/{pk}/">{anzeige}</a>'
+        return f'<a href="/intern/{ziel}/{pk}/">{anzeige}</a>'
     elif match.group(2) == "Aktion:":
         return f"<div>Aktion: {match.group(4)}</div>"
     elif match.group(2) == "Geo:":
