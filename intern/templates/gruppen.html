@@ -233,6 +233,8 @@ td.perm-cell-td.perm-col-cat-first { border-left-color: var(--border-strong); }
     right: 0;
     padding: 14px 28px;
     padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    /* Die Leiste selbst endet an der Seitenbreite (left bleibt). */
+    max-width: var(--page-max);
     background: var(--bg-card);
     border-top: 1px solid var(--border);
     display: flex;

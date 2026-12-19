@@ -327,12 +327,17 @@ rule — it has its own token block and follows `prefers-color-scheme`; see „P
 Radii come from four tokens: `--r-xs` 2, `--r-sm` 4, `--r` 8, `--r-lg` 12; `999px`/`50%` are the
 pill and circle forms. A new value is a decision, not a local measurement.
 
-**Page geometry** is one left axis — the sidebar edge — with capped widths: lists and the forum
-list at `--content-max` (1400 px), detail pages at 1100 px, article pages at 824 px (720 px of
-text plus its padding); the forum detail page `/intern/forum/<id>/` uses that same 824 px, while
-`/intern/forum/` stays at `--content-max`. Nothing is
+**Page geometry** is one left axis — the sidebar edge — with capped widths, carried by the
+`--page-max` custom property that the page class sets on `.app-main`: lists, the forum list, the
+calendar, the gallery, the forum search and the video call at `--content-max` (1400 px); detail
+pages, the configuration and the release notes at 1100 px; article view, article editor and the
+forum detail page `/intern/forum/<id>/` at 824 px (720 px of text plus its padding). Nothing is
 centred, so the left edge does not move when a list opens a detail page; on a 1920 px screen the
-cap is what keeps a table from drifting apart across the full width.
+cap is what keeps a table from drifting apart across the full width. The map stays full-bleed on
+purpose — its `--page-max` is `none`, so top bar and banner run full width too. The top bar, the
+next-event banner and the fixed action bars (`konfig-apply-bar`,
+`perm-apply-bar`) end with their surface and hairline at the same `--page-max`, so title and
+actions end on the page's right edge too.
 
 **Touch devices get larger targets.** `@media (pointer: coarse)` raises nav rows to 44 px,
 Zusage buttons to 40 px and the topbar icons to 38 px; below 768 px the table rows grow to

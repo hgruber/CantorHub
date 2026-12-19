@@ -9,6 +9,10 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 
 ## Unveröffentlicht
 
+### Geändert
+
+- Layout: Kopfleiste, Termin-Banner und die festen Aktionsleisten enden mit ihrer Fläche auf gedeckelten Seiten an derselben rechten Kante wie der Inhalt. Kalender und Forum-Suche sind auf 1400 px, der Artikel-Editor auf 824 px und die Änderungsseite auf 1100 px begrenzt; die Karte bleibt mitsamt Kopfleiste und Banner absichtlich randlos.
+
 ### Behoben
 
 - Artikel-Editor: In der Syntax-Hilfe bleibt die Beschriftung der Knöpfe beim Überfahren sichtbar; der Knopf bekommt keine Markenfläche mehr, die im hellen Thema Schrift und Hintergrund gleich färbte.

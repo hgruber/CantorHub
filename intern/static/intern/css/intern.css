@@ -413,6 +413,9 @@ body {
 }
 
 .app-main {
+    /* Seitenbreite: folgt der Klasse der Seite (siehe unten) und gilt auch
+       fuer Kopfleiste, Termin-Banner und feste Aktionsleisten. */
+    --page-max: var(--content-max);
     flex: 1;
     min-width: 0;
     display: flex;
@@ -421,7 +424,23 @@ body {
     height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom);
     position: relative;
+    /* Seitenhintergrund wie .content, damit die gedeckelten Leisten mit ihrer
+       hellen Flaeche nicht auf gleich hellem Grund nach rechts weiterlaufen. */
+    background: var(--bg-app);
 }
+
+/* Die Seitenklassen setzen --page-max: Detailseiten, Konfiguration und die
+   Aenderungsseite 1100 px; Artikelansicht, Artikel-Editor und Foren-Detail
+   824 px; alles Uebrige bleibt bei --content-max (1400 px). Die Leisten
+   nehmen den Wert nur fuer ihren Inhalt, ihre Flaeche bleibt voll breit. */
+.app-main:has(.detail-page),
+.app-main:has(.kf-page),
+.app-main:has(.auslieferungen) { --page-max: 1100px; }
+.app-main:has(.wiki-page),
+.app-main:has(.forum-layout),
+.app-main:has(.article-editor) { --page-max: 824px; }
+/* Die Karte ist randlos — Kopfleiste und Banner dann ebenfalls. */
+.app-main:has(.karte-wrap) { --page-max: none; }
 
 /* =================================================== */
 /* Sidebar – Brand                                     */
@@ -639,6 +658,8 @@ a.version-string:focus-visible {
     display: flex;
     align-items: center;
     padding: 0 8px 0 12px;
+    /* Die Leiste selbst endet an der Seitenbreite wie der Inhalt. */
+    max-width: var(--page-max);
     gap: 2px;
     flex-shrink: 0;
     box-shadow: var(--shadow-xs);
@@ -2330,9 +2351,10 @@ time {
     min-height: 0;
     overflow: hidden;
     width: 100%;
-    /* Wie die Wiki-Seite: 720 px Text + 2 × 52 px Polster. Die Forenliste
-       (/intern/forum/) bleibt bei --content-max, sie nutzt dieses Layout nicht. */
-    max-width: 824px;
+    /* Wie die Wiki-Seite: 720 px Text + 2 × 52 px Polster (--page-max 824 px).
+       Die Forenliste (/intern/forum/) bleibt bei --content-max, sie nutzt
+       dieses Layout nicht. */
+    max-width: var(--page-max);
 }
 
 .forum-entry {
@@ -2818,6 +2840,7 @@ div.avatar { cursor: pointer; }
     display: flex;
     flex-direction: column;
     gap: 12px;
+    max-width: var(--page-max);
 }
 
 .forum-search-row {
@@ -3024,9 +3047,8 @@ table.mitglied-table tr.stimme-group-start td {
 .detail-page {
     padding: 20px 24px;
     /* Dieselbe Achse wie die Listen (linke Kante), aber Lesebreite statt
-       Tabellenbreite: die Dokumentation nennt hier seit jeher 1100 px, nur
-       die Mitgliederseite hielt sich daran. */
-    max-width: 1100px;
+       Tabellenbreite: --page-max 1100 px (siehe .app-main). */
+    max-width: var(--page-max);
 }
 
 .detail-header {
@@ -3980,6 +4002,8 @@ table.mitglied-table tr.stimme-group-start td {
     align-items: center;
     gap: 12px;
     padding: 8px 16px;
+    /* Wie .top-bar: die Leiste selbst endet an der Seitenbreite. */
+    max-width: var(--page-max);
     background: var(--bg-card);
     border-bottom: 1px solid var(--border);
 }
@@ -4523,6 +4547,9 @@ span.not_found {
     display: flex;
     flex-direction: column;
     background: var(--bg-app);
+    /* Gleiche Lesebreite wie die Artikelansicht; die Vorschau war schon so
+       gedeckelt, das Textfeld lief daneben ueber die ganze Breite. */
+    max-width: var(--page-max);
 }
 
 /* Top / bottom action bars */
@@ -4869,7 +4896,7 @@ span.not_found {
     background: var(--bg-card);
     min-height: 100%;
     padding: 28px 0 48px;
-    max-width: 824px;   /* 720 px Text + 2 × 52 px Polster */
+    max-width: var(--page-max);   /* 824 px: 720 px Text + 2 × 52 px Polster */
 }
 
 .wiki-page .version-banner {
@@ -7697,6 +7724,8 @@ body.join-page {
     flex: 1;
     min-height: 0;
     box-sizing: border-box;
+    width: 100%;
+    max-width: var(--page-max);
     padding: 12px 16px;
     display: flex;
     flex-direction: column;
@@ -8572,7 +8601,7 @@ body.join-page {
 .kf-page {
     padding: 16px;
     padding-bottom: calc(var(--kf-bars-h, 0px) + 24px);
-    max-width: 1100px;
+    max-width: var(--page-max);
 }
 
 /* Karte für neu angelegte Einträge — immer ganz oben, vor den Gruppen. */
@@ -8910,6 +8939,7 @@ body.join-page {
     align-items: center;
     padding: 8px 28px;
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    max-width: var(--page-max);
     background: var(--bg-card);
     border-top: 1px solid var(--border);
     font-size: var(--fs-xs);
@@ -8941,6 +8971,9 @@ body.join-page {
     right: 0;
     padding: 12px 28px;
     padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    /* Die Leiste selbst endet an der Seitenbreite (left bleibt, right wird
+       beim Deckel ignoriert). */
+    max-width: var(--page-max);
     background: var(--bg-card);
     border-top: 1px solid var(--border);
     display: flex;
@@ -8987,18 +9020,19 @@ body.join-page {
    ihren Kasten verloren hat (siehe docs/frontend.md).
 
    Der Kasten ist gepolstert wie seine Geschwister (.detail-page, 20/24 px) und
-   trägt einen Deckel von 1280 px — ohne ``margin: 0 auto``: der Deckel hält die
-   Zeilenlänge im Lesbaren, aber die Seite bleibt linksbündig wie ihre Geschwister
-   und wird nicht wieder zur zentrierten Insel (dieselbe Begründung wie bei
-   .detail-page.member-voice). ``box-sizing: border-box`` gilt global (Reset), der
-   Deckel schließt das Polster also ein: die Karten messen höchstens 1232 px.
+   trägt denselben Deckel wie sie (1100 px, --page-max) — ohne ``margin: 0 auto``:
+   der Deckel hält die Zeilenlänge im Lesbaren, aber die Seite bleibt linksbündig
+   wie ihre Geschwister und wird nicht wieder zur zentrierten Insel (dieselbe
+   Begründung wie bei .detail-page.member-voice). ``box-sizing: border-box`` gilt
+   global (Reset), der Deckel schließt das Polster also ein: die Karten messen
+   höchstens 1052 px.
 
    Die Abschnitte tragen eine eigene Kopfzeile statt .detail-card h3 („Auslieferung"
    statt „Detailkarte"): dessen text-transform: uppercase machte aus der Kennung
    V1.0.0-RC4. */
 
 .auslieferungen {
-    max-width: 1280px;
+    max-width: var(--page-max);
     /* Unten mehr als oben: die letzte Karte soll nicht am Fensterrand kleben. */
     padding: 20px 24px 40px;
 }
