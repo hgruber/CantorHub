@@ -1,5 +1,9 @@
 # CantorHub
 
+[![Abbild](https://github.com/hgruber/CantorHub/actions/workflows/abbild.yml/badge.svg)](https://github.com/hgruber/CantorHub/actions/workflows/abbild.yml)
+[![Release](https://img.shields.io/github/v/release/hgruber/CantorHub)](https://github.com/hgruber/CantorHub/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **The website for your choir — a public homepage and a members' area in one, started with a
 single command.**
 
