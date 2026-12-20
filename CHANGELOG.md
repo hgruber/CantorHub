@@ -23,6 +23,10 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 
 - Artikel-Editor: In der Syntax-Hilfe bleibt die Beschriftung der Knöpfe beim Überfahren sichtbar; der Knopf bekommt keine Markenfläche mehr, die im hellen Thema Schrift und Hintergrund gleich färbte.
 
+### Sicherheit
+
+- Django auf 6.0.11, Pillow auf 13.0.0, django-filer auf 3.6.0 und tzdata auf 2026.6 angehoben; die Versionen schließen bekannte Sicherheitslücken in ORM, Bilddecodern und Dateiverwaltung.
+
 ## v1.2.9 — 2026-12-12
 
 ### Hinzugefügt
