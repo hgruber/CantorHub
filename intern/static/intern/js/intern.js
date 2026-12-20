@@ -226,6 +226,17 @@ function toggle(offcanvas) {
 // Dropzone configuration - set autoDiscover to false at the beginning
 Dropzone.autoDiscover = false;
 
+// Dropzone 6 öffnet die Dateiauswahl nur noch beim Klick auf das Element selbst
+// oder auf .dz-message, nicht auf dessen Inhalt. Die kleinen Ablageflächen
+// haben ihren Inhalt (Icon, Platzhalter, Vorschau) als Kinder im Element; der
+// Klick auf ein solches Kind muss die Auswahl daher selbst öffnen.
+document.addEventListener("click", (e) => {
+  const zone = e.target.closest ? e.target.closest(".dz-clickable") : null;
+  if (!zone || e.target === zone || !zone.dropzone) return;
+  if (e.target.closest(".dz-message") || !zone.dropzone.hiddenFileInput) return;
+  zone.dropzone.hiddenFileInput.click();
+});
+
 function getCsrfToken() {
   const el = document.querySelector("[name=csrfmiddlewaretoken]");
   if (el) return el.value;

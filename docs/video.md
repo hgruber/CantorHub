@@ -106,9 +106,9 @@ failure domains, different cadence.
 
 `intern/templates/anruf.html` has three states: start, join, room. The room uses the
 vendored `livekit-client` UMD bundle at
-`intern/static/intern/vendor/livekit-client.umd.min.js` — version **2.15.1** from
-jsDelivr (`https://cdn.jsdelivr.net/npm/livekit-client@2.15.1/dist/livekit-client.umd.min.js`),
-SHA256 `9b2f85248363cdabf23600442c61d91017cb393a9dbae3ffaa291041602c08c0`,
+`intern/static/intern/vendor/livekit-client.umd.min.js` — version **2.26.3** from
+the npm package (`livekit-client@2.26.3`, `dist/livekit-client.umd.js`),
+SHA256 `3307eda305534c576bc6f754961f34d2ff2d8c80916f1fd1f8d46159dab21b38`,
 with the `sourceMappingURL` line removed. It is loaded **only** on the call page and
 only in the room state; `docs/frontend.md` lists it with the other vendor files.
 

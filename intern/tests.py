@@ -9945,7 +9945,7 @@ class AnrufVendorTest(SimpleTestCase):
         self.assertTrue(self.PFAD.exists())
         text = self.PFAD.read_text(encoding="utf-8")
         self.assertIn("LivekitClient", text)
-        self.assertIn("livekit-client@2.15.1", text)
+        self.assertIn("2.26.3", text)
         self.assertNotIn("sourceMappingURL", text)
 
 

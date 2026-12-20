@@ -555,7 +555,7 @@ pages. A new page with a map has to include that partial, otherwise `L` is undef
 
 Leaflet, Dropzone, SortableJS and LiveKit's `livekit-client` are served from
 `intern/static/intern/vendor/` at a fixed version rather than from unpkg/jsdelivr/cdnjs. The
-first three are global; `livekit-client.umd.min.js` (2.15.1) is loaded only on the call page in
+first three are global; `livekit-client.umd.min.js` (2.26.3) is loaded only on the call page in
 the room state. The CDN files used to block the first
 paint of every page behind a foreign connection, `dropzone@5` and `sortablejs@latest` were
 redirects with a short cache lifetime, and every visit handed a member's IP to a third party —

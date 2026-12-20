@@ -16,12 +16,14 @@ freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INST
 
 ### Geändert
 
+- Abhängigkeiten auf aktuelle Fassungen angehoben: gunicorn 27.0.1, httpx 0.29.0, icalendar 7.3.3, pypdfium2 5.15.2, reportlab 5.1.3, slixmpp 1.18.0, django-tables2 3.0.1, mysqlclient 2.3.2 (jetzt exakt gepinnt), htmx 2.0.11, SortableJS 1.15.7, Dropzone 6.3.5 und livekit-client 2.26.3.
 - Layout: Kopfleiste, Termin-Banner und die festen Aktionsleisten enden mit ihrer Fläche auf gedeckelten Seiten an derselben rechten Kante wie der Inhalt. Kalender und Forum-Suche sind auf 1400 px, der Artikel-Editor auf 824 px und die Änderungsseite auf 1100 px begrenzt; die Karte bleibt mitsamt Kopfleiste und Banner absichtlich randlos.
 - Galerie: Die Adresse der Bildergalerie heißt jetzt `/intern/galerie/<ordner_id>/`; die Schreibweise „Gallerie“ ist aus Pfad, Code und Dokumentation entfernt.
 
 ### Behoben
 
 - Artikel-Editor: In der Syntax-Hilfe bleibt die Beschriftung der Knöpfe beim Überfahren sichtbar; der Knopf bekommt keine Markenfläche mehr, die im hellen Thema Schrift und Hintergrund gleich färbte.
+- Kleine Ablageflächen (Profilbild, Lied-Medien, Termin-Dateien, Artikel-Editor) öffnen die Dateiauswahl wieder per Klick oder Tippen auf Inhalt und Symbol; Dropzone 6 öffnet sie nur noch beim direkten Klick auf die Fläche selbst.
 
 ### Sicherheit
 
