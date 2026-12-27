@@ -9496,7 +9496,7 @@ class MailvorschauTest(SimpleTestCase):
         self.assertNotIn("{vorname}", html)
 
 
-# ── Videoanruf ────────────────────────────────────────────────────────────────
+# ── Foren-Konferenz ───────────────────────────────────────────────────────────
 
 
 class LiveKitZugangstokenTest(SimpleTestCase):
@@ -9515,7 +9515,7 @@ class LiveKitZugangstokenTest(SimpleTestCase):
         werte = dict(
             api_key="key",
             api_secret="secret",
-            raum="anruf-123",
+            raum="forum-123",
             identitaet="u7",
             name="Jörg Muster",
             jetzt=1_000_000,
@@ -9534,10 +9534,14 @@ class LiveKitZugangstokenTest(SimpleTestCase):
         self.assertEqual(daten["iat"], 1_000_000)
         self.assertEqual(daten["nbf"], 999_990)
         self.assertEqual(daten["exp"], 1_000_000 + 7200)
-        self.assertEqual(daten["video"]["room"], "anruf-123")
+        self.assertEqual(daten["video"]["room"], "forum-123")
         self.assertTrue(daten["video"]["roomJoin"])
         self.assertTrue(daten["video"]["canPublish"])
         self.assertTrue(daten["video"]["canSubscribe"])
+        self.assertEqual(
+            daten["video"]["canPublishSources"],
+            ["camera", "microphone", "screen_share", "screen_share_audio"],
+        )
         self.assertNotIn("roomAdmin", daten["video"])
 
     def test_signatur_stimmt(self):
@@ -9579,269 +9583,147 @@ class LiveKitZugangstokenTest(SimpleTestCase):
         self.assertIsNone(websocket_url("media.example.org"))
 
 
-class AnrufZustandTest(SimpleTestCase):
-    """Die reinen Regeln aus ``intern/anruf.py`` — ohne DB und ohne Uhr."""
+class KonferenzZustandTest(SimpleTestCase):
+    """Die reinen Regeln aus ``intern/konferenz.py`` — ohne DB und ohne Uhr."""
 
     START = datetime(2026, 1, 1, 12, 0, 0)
 
-    def _abgelaufen(self, sekunden, angenommen, gesehen_sekunden=None):
-        from intern.anruf import anruf_abgelaufen
-
-        jetzt = self.START + timedelta(seconds=sekunden)
-        gesehen = (
-            None
-            if gesehen_sekunden is None
-            else self.START + timedelta(seconds=gesehen_sekunden)
-        )
-        return anruf_abgelaufen(
-            gestartet_am=self.START,
-            jetzt=jetzt,
-            angenommen=angenommen,
-            juengstes_gesehen=gesehen,
-        )
-
-    def test_niemand_angenommen_klingelt_eine_minute(self):
-        self.assertFalse(self._abgelaufen(59, 0))
-        self.assertTrue(self._abgelaufen(60, 0))
-
-    def test_ein_frischer_teilnehmer_haelt_den_anruf(self):
-        # Der jüngste Ping zählt, nicht ein beliebiger: ein stiller Client darf
-        # die Konferenz nicht beenden.
-        self.assertFalse(self._abgelaufen(200, 3, gesehen_sekunden=100))
-        self.assertTrue(self._abgelaufen(221, 3, gesehen_sekunden=100))
-
-    def test_ohne_ping_ist_der_anruf_verwaist(self):
-        self.assertTrue(self._abgelaufen(10, 2, gesehen_sekunden=None))
-
-    def test_hoechstlaufzeit(self):
-        self.assertTrue(self._abgelaufen(6 * 3600, 1, gesehen_sekunden=6 * 3600 - 1))
-
-    def test_darf_beenden(self):
-        from intern.anruf import darf_beenden
-
-        self.assertTrue(darf_beenden(user_id=1, starter_id=1, ist_superuser=False))
-        self.assertTrue(darf_beenden(user_id=2, starter_id=1, ist_superuser=True))
-        self.assertFalse(darf_beenden(user_id=2, starter_id=1, ist_superuser=False))
-        self.assertFalse(darf_beenden(user_id=2, starter_id=None, ist_superuser=False))
-
     def test_raumname(self):
-        from intern.anruf import raumname
+        from intern.konferenz import raumname
 
-        self.assertEqual(raumname("abc-123"), "anruf-abc-123")
+        self.assertEqual(raumname("abc-123"), "forum-abc-123")
 
-    def test_klingelt_nur_ohne_zeile(self):
-        from intern.anruf import klingelt
+    def test_ist_aktiv_grenze_und_fehlender_wert(self):
+        from intern.konferenz import ist_aktiv
 
-        self.assertTrue(klingelt(None))
-        self.assertFalse(klingelt("angenommen"))
-        self.assertFalse(klingelt("abgelehnt"))
-        self.assertFalse(klingelt("verlassen"))
-
-
-class AnrufKonfigurationTest(SimpleTestCase):
-    """Wann die Videokonferenz als eingerichtet gilt."""
-
-    VOLL = {
-        "VIDEO_URL": "https://media.example.org/",
-        "VIDEO_API_KEY": "key",
-        "VIDEO_API_SECRET": "secret",
-    }
-
-    def _zugang(self, aktiv, werte):
-        with mock.patch.object(app_settings, "get_config_bool", return_value=aktiv), \
-             mock.patch.object(
-                 app_settings,
-                 "get_config",
-                 side_effect=lambda key, default=None: werte.get(key, default),
-             ):
-            return app_settings.get_video_zugang()
-
-    def test_ausgeschaltet(self):
-        self.assertIsNone(self._zugang(False, self.VOLL))
-
-    def test_unvollstaendig(self):
-        self.assertIsNone(self._zugang(True, {"VIDEO_URL": "wss://x"}))
-        self.assertIsNone(
-            self._zugang(True, {"VIDEO_URL": "wss://x", "VIDEO_API_KEY": "key"})
-        )
-
-    def test_vollstaendig(self):
-        self.assertEqual(
-            self._zugang(True, self.VOLL),
-            ("wss://media.example.org", "key", "secret"),
-        )
-
-    def test_ungueltiges_schema(self):
-        self.assertIsNone(self._zugang(True, {**self.VOLL, "VIDEO_URL": "ftp://x"}))
-
-    def test_is_video_configured(self):
-        with mock.patch.object(app_settings, "get_config_bool", return_value=True), \
-             mock.patch.object(
-                 app_settings,
-                 "get_config",
-                 side_effect=lambda key, default=None: self.VOLL.get(key, default),
-             ):
-            self.assertTrue(app_settings.is_video_configured())
+        self.assertTrue(ist_aktiv(self.START, self.START + timedelta(seconds=119)))
+        self.assertFalse(ist_aktiv(self.START, self.START + timedelta(seconds=120)))
+        self.assertFalse(ist_aktiv(None, self.START))
+        self.assertTrue(ist_aktiv(self.START + timedelta(seconds=30), self.START))
 
 
-class AnrufModellTest(SimpleTestCase):
-    """Der DB-Riegel für den einen aktiven Anruf und die Teilnehmer-Form."""
+class KonferenzModellTest(SimpleTestCase):
+    """Raum-UUID am Forum und die Teilnehmer-Form der Foren-Konferenz."""
 
-    def test_aktiv_ist_unique_und_nullable(self):
-        from intern.models import Anruf
+    def test_raum_ist_unique_und_nicht_editierbar(self):
+        from intern.models import Forum
 
-        feld = Anruf._meta.get_field("aktiv")
+        feld = Forum._meta.get_field("konferenz_raum")
         self.assertTrue(feld.unique)
-        self.assertTrue(feld.null)
-        self.assertIsNone(feld.default)
+        self.assertFalse(feld.editable)
+        self.assertTrue(callable(feld.default))
 
-    def test_teilnehmer_constraints_und_status(self):
-        from intern.models import AnrufTeilnehmer
+    def test_teilnehmer_constraint_und_felder(self):
+        from intern.models import ForumKonferenzTeilnehmer
 
-        namen = {c.name for c in AnrufTeilnehmer._meta.constraints}
-        self.assertIn("uniq_anruf_teilnehmer", namen)
-        werte = {wert for wert, _ in AnrufTeilnehmer._meta.get_field("status").choices}
-        self.assertEqual(werte, {"angenommen", "abgelehnt", "verlassen"})
+        namen = {c.name for c in ForumKonferenzTeilnehmer._meta.constraints}
+        self.assertIn("uniq_forum_konferenz_teilnehmer", namen)
+        felder = {f.name for f in ForumKonferenzTeilnehmer._meta.get_fields()}
+        self.assertTrue({"forum", "user", "beigetreten_am", "zuletzt_gesehen"} <= felder)
+
+    def test_alte_anruf_modelle_sind_weg(self):
+        from intern import models
+
+        self.assertFalse(hasattr(models, "Anruf"))
+        self.assertFalse(hasattr(models, "AnrufTeilnehmer"))
 
 
-class AnrufAnsichtTest(SimpleTestCase):
-    """Views ohne DB: Authentifizierung, Fehlercodes und der Status-JSON."""
+class KonferenzAnsichtTest(SimpleTestCase):
+    """Views ohne DB: Zugang, Beitritt, Raum, Heartbeat und Verlassen."""
 
     def _nutzer(self, pk=1, superuser=False):
         return SimpleNamespace(is_authenticated=True, is_superuser=superuser, pk=pk)
 
-    def _request(self, methode="get", daten=None):
+    def _request(self, methode="get"):
         from django.test import RequestFactory
 
-        request = getattr(RequestFactory(), methode)("/intern/anruf/x/", daten or {})
+        request = getattr(RequestFactory(), methode)("/intern/forum/3/konferenz/")
         request.user = self._nutzer()
         return request
 
     def test_video_aus_ist_404(self):
         from django.http import Http404
-        import intern.views.anruf as ansicht
+        import intern.views.konferenz as ansicht
 
         with mock.patch.object(ansicht, "get_video_zugang", return_value=None):
             with self.assertRaises(Http404):
-                ansicht.anruf_status(self._request())
+                ansicht.forum_konferenz_beitreten(self._request("post"), 3)
 
     def test_anonym_leitet_zum_login(self):
         from django.contrib.auth.models import AnonymousUser
-
-        import intern.views.anruf as ansicht
+        import intern.views.konferenz as ansicht
 
         request = self._request()
         request.user = AnonymousUser()
-        antwort = ansicht.anruf_status(request)
+        antwort = ansicht.forum_konferenz_raum(request, 3)
         self.assertEqual(antwort.status_code, 302)
         self.assertIn("/intern/login/", antwort.url)
 
     def test_get_auf_post_endpunkt_ist_405(self):
-        import intern.views.anruf as ansicht
+        import intern.views.konferenz as ansicht
 
-        antwort = ansicht.anruf_annehmen(self._request())
+        antwort = ansicht.forum_konferenz_beitreten(self._request("get"), 3)
         self.assertEqual(antwort.status_code, 405)
 
-    def test_status_ohne_anruf(self):
-        import intern.views.anruf as ansicht
+    def test_ohne_forenrecht_403(self):
+        from django.core.exceptions import PermissionDenied
+        import intern.views.konferenz as ansicht
 
         with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
-             mock.patch.object(ansicht, "_aktiven_anruf", return_value=None):
-            antwort = ansicht.anruf_status(self._request())
-        self.assertEqual(antwort.status_code, 200)
-        import json
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=False):
+            with self.assertRaises(PermissionDenied):
+                ansicht.forum_konferenz_raum(self._request(), 3)
 
-        self.assertEqual(json.loads(antwort.content), {"aktiv": False})
-        self.assertIn("no-store", antwort["Cache-Control"])
-
-    def test_statusform_ohne_token(self):
-        import intern.views.anruf as ansicht
-
-        anruf = SimpleNamespace(pk=5, gestartet_von_id=1, gestartet_von="Anna", angenommen=3)
-        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
-             mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
-             mock.patch.object(ansicht, "_eigener_status", return_value=None):
-            antwort = ansicht.anruf_status(self._request())
-        import json
-
-        daten = json.loads(antwort.content)
-        self.assertEqual(
-            daten,
-            {
-                "aktiv": True,
-                "anruf": {"id": 5, "starter": "Anna", "teilnehmer": 3},
-                "ich": None,
-            },
-        )
-        self.assertNotIn("token", daten)
-        self.assertNotIn("raum", daten)
-
-    def test_id_aus_post(self):
-        import intern.views.anruf as ansicht
-
-        self.assertIsNone(ansicht._id_aus_post(self._request("post")))
-        self.assertIsNone(ansicht._id_aus_post(self._request("post", {"anruf": "abc"})))
-        self.assertEqual(
-            ansicht._id_aus_post(self._request("post", {"anruf": "5"})), 5
-        )
-
-    def test_fremde_oder_fehlende_id(self):
-        import intern.views.anruf as ansicht
-
-        request = self._request("post", {})
-        anruf, fehler = ansicht._aktiven_mit_id(request, self.START)
-        self.assertIsNone(anruf)
-        self.assertEqual(fehler.status_code, 400)
-
-        request = self._request("post", {"anruf": "6"})
-        with mock.patch.object(
-            ansicht, "_aktiven_anruf", return_value=SimpleNamespace(pk=5)
-        ):
-            anruf, fehler = ansicht._aktiven_mit_id(request, self.START)
-        self.assertIsNone(anruf)
-        self.assertEqual(fehler.status_code, 410)
-
-    def test_beenden_nur_starter_oder_superuser(self):
-        import intern.views.anruf as ansicht
-
-        anruf = SimpleNamespace(pk=5, gestartet_von_id=99)
-        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
-             mock.patch.object(ansicht, "_aktiven_mit_id", return_value=(anruf, None)):
-            antwort = ansicht.anruf_beenden(self._request("post", {"anruf": "5"}))
-        self.assertEqual(antwort.status_code, 403)
-
-    def test_ping_nur_fuer_angenommene(self):
-        import intern.views.anruf as ansicht
-
-        anruf = SimpleNamespace(pk=5, gestartet_von_id=1)
-        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
-             mock.patch.object(ansicht, "_aktiven_mit_id", return_value=(anruf, None)), \
-             mock.patch.object(ansicht, "_eigener_status", return_value="abgelehnt"):
-            antwort = ansicht.anruf_ping(self._request("post", {"anruf": "5"}))
-        self.assertEqual(antwort.status_code, 409)
-
-    def test_start_leitet_auf_die_seite(self):
-        import intern.views.anruf as ansicht
+    def test_beitreten_traegt_ein_und_leitet_in_den_raum(self):
+        import intern.views.konferenz as ansicht
 
         with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
-             mock.patch.object(ansicht, "_aktiven_anruf", return_value=None), \
-             mock.patch.object(ansicht, "_starte_oder_beitreten") as starten:
-            antwort = ansicht.anruf_start(self._request("post"))
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=True), \
+             mock.patch.object(ansicht, "_teilnahme_eintragen") as eintragen:
+            antwort = ansicht.forum_konferenz_beitreten(self._request("post"), 3)
         self.assertEqual(antwort.status_code, 302)
-        self.assertEqual(antwort.url, "/intern/anruf/")
-        starten.assert_called_once()
+        self.assertEqual(antwort.url, "/intern/forum/3/konferenz/raum/")
+        eintragen.assert_called_once()
 
-    def test_seite_rendert_token_nur_fuer_angenommene(self):
+    def test_raum_ohne_teilnahme_leitet_ins_forum(self):
+        import intern.views.konferenz as ansicht
+
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=True), \
+             mock.patch.object(ansicht, "_teilnahme_lesen", return_value=None):
+            antwort = ansicht.forum_konferenz_raum(self._request(), 3)
+        self.assertEqual(antwort.status_code, 302)
+        self.assertEqual(antwort.url, "/intern/forum/3/")
+
+    def test_raum_mit_abgelaufener_teilnahme_raeumt_auf(self):
+        from django.utils import timezone
+        import intern.views.konferenz as ansicht
+
+        alt = SimpleNamespace(zuletzt_gesehen=timezone.now() - timedelta(seconds=121))
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=True), \
+             mock.patch.object(ansicht, "_teilnahme_lesen", return_value=alt), \
+             mock.patch.object(ansicht, "_teilnahme_entfernen") as entfernen:
+            antwort = ansicht.forum_konferenz_raum(self._request(), 3)
+        self.assertEqual(antwort.status_code, 302)
+        self.assertEqual(antwort.url, "/intern/forum/3/")
+        entfernen.assert_called_once()
+
+    def test_raum_erzeugt_token_und_client_daten(self):
         import uuid
 
         from django.http import HttpResponse
+        from django.utils import timezone
 
-        import intern.views.anruf as ansicht
+        import intern.views.konferenz as ansicht
 
-        anruf = SimpleNamespace(
-            pk=7, raum=uuid.uuid4(), gestartet_von_id=1,
-            gestartet_von="Anna", angenommen=2,
-        )
+        raum = uuid.UUID("12345678-1234-5678-1234-567812345678")
+        forum = SimpleNamespace(pk=3, thema="Probe", konferenz_raum=raum)
+        zeile = SimpleNamespace(zuletzt_gesehen=timezone.now())
         turn = [
             {
                 "urls": ["turn:turn.example.org:3480?transport=udp"],
@@ -9849,94 +9731,126 @@ class AnrufAnsichtTest(SimpleTestCase):
                 "credential": "p",
             }
         ]
-        request = self._request()
         with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=forum), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=True), \
+             mock.patch.object(ansicht, "_teilnahme_lesen", return_value=zeile), \
              mock.patch.object(ansicht, "get_video_turn_zugang", return_value=turn), \
-             mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
-             mock.patch.object(ansicht, "_eigener_status", return_value="angenommen"), \
-             mock.patch.object(
-                 ansicht, "render", return_value=HttpResponse("ok")
-             ) as rendern:
-            antwort = ansicht.anruf_seite(request)
+             mock.patch.object(ansicht, "zugangstoken", return_value="jwt") as token, \
+             mock.patch.object(ansicht, "render", return_value=HttpResponse("ok")) as rendern:
+            antwort = ansicht.forum_konferenz_raum(self._request(), 3)
         self.assertEqual(antwort.status_code, 200)
+        self.assertEqual(token.call_args.kwargs["raum"], f"forum-{raum}")
         kontext = rendern.call_args[0][2]
-        self.assertIsNotNone(kontext["anruf_client_daten"])
-        self.assertTrue(kontext["anruf_client_daten"]["token"])
-        self.assertEqual(kontext["anruf_client_daten"]["ice_servers"], turn)
-        self.assertTrue(kontext["ist_starter"])
+        daten = kontext["konferenz_client_daten"]
+        self.assertEqual(daten["token"], "jwt")
+        self.assertEqual(daten["ice_servers"], turn)
+        self.assertEqual(daten["forum_url"], "/intern/forum/3/")
+        self.assertEqual(daten["ping_url"], "/intern/forum/3/konferenz/ping/")
+        self.assertEqual(daten["verlassen_url"], "/intern/forum/3/konferenz/verlassen/")
+        self.assertEqual(kontext["up_url"], "/intern/forum/3/")
+        self.assertNotIn("beenden_url", daten)
 
-    def test_seite_ohne_annahme_ohne_token(self):
-        from django.http import HttpResponse
+    def test_ping_ohne_zeile_ist_409(self):
+        import intern.views.konferenz as ansicht
 
-        import intern.views.anruf as ansicht
-
-        anruf = SimpleNamespace(
-            pk=7, raum="x", gestartet_von_id=2,
-            gestartet_von="Anna", angenommen=2,
-        )
         with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
-             mock.patch.object(ansicht, "_aktiven_anruf", return_value=anruf), \
-             mock.patch.object(ansicht, "_eigener_status", return_value=None), \
-             mock.patch.object(
-                 ansicht, "render", return_value=HttpResponse("ok")
-             ) as rendern:
-            ansicht.anruf_seite(self._request())
-        kontext = rendern.call_args[0][2]
-        self.assertIsNone(kontext["anruf_client_daten"])
-        self.assertFalse(kontext["ist_starter"])
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=True), \
+             mock.patch.object(ansicht, "_teilnahme_lesen", return_value=None):
+            antwort = ansicht.forum_konferenz_ping(self._request("post"), 3)
+        self.assertEqual(antwort.status_code, 409)
 
-    START = datetime(2026, 1, 1, 12, 0, 0)
+    def test_ping_aktualisiert_frische_teilnahme(self):
+        from django.utils import timezone
+        import intern.views.konferenz as ansicht
+
+        zeile = SimpleNamespace(zuletzt_gesehen=timezone.now())
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_darf_lesen", return_value=True), \
+             mock.patch.object(ansicht, "_teilnahme_lesen", return_value=zeile), \
+             mock.patch.object(ansicht, "_zuletzt_gesehen_setzen") as setzen:
+            antwort = ansicht.forum_konferenz_ping(self._request("post"), 3)
+        self.assertEqual(antwort.status_code, 200)
+        setzen.assert_called_once()
+
+    def test_verlassen_entfernt_die_teilnahme(self):
+        import intern.views.konferenz as ansicht
+
+        with mock.patch.object(ansicht, "get_video_zugang", return_value=("wss://x", "k", "s")), \
+             mock.patch.object(ansicht, "_forum_oder_404", return_value=SimpleNamespace(pk=3)), \
+             mock.patch.object(ansicht, "_teilnahme_entfernen") as entfernen:
+            antwort = ansicht.forum_konferenz_verlassen(self._request("post"), 3)
+        self.assertEqual(antwort.status_code, 200)
+        entfernen.assert_called_once()
 
 
-class AnrufVorlagenTest(SimpleTestCase):
-    """Popup, Anrufseite und Einbindung bleiben an ihren Stellen."""
+class KonferenzVorlagenTest(SimpleTestCase):
+    """Der Foren-Button, die Raumseite und die Reste des globalen Anrufs."""
 
     WURZEL = Path(__file__).parent
 
     def _lies(self, name):
         return (self.WURZEL / "templates" / name).read_text(encoding="utf-8")
 
-    def test_popup(self):
-        html = self._lies("_anruf_popup.html")
-        self.assertIn('id="anruf-popup"', html)
-        self.assertIn('id="anruf-popup-annehmen"', html)
-        self.assertIn('id="anruf-popup-ablehnen"', html)
-        self.assertIn("{% csrf_token %}", html)
+    def test_forum_button_mit_anzahl_und_tooltip(self):
+        html = self._lies("forum.html")
+        self.assertIn("forum_konferenz_beitreten", html)
+        self.assertIn("Konferenz ", html)
+        self.assertIn("({{ konferenz_anzahl }})", html)
+        self.assertIn("konferenz_namen", html)
+        self.assertIn("title=", html)
+        self.assertIn('{% symbol "anruf"', html)
 
-    def test_anrufseite(self):
-        html = self._lies("anruf.html")
-        self.assertIn('id="anruf-raum"', html)
-        self.assertIn("json_script", html)
+    def test_konferenzseite_hat_nur_die_noetigen_knoepfe(self):
+        html = self._lies("konferenz.html")
+        for kennung in (
+            "konferenz-raum",
+            "konferenz-kacheln",
+            "konferenz-bildschirme",
+            "konferenz-hinweis",
+            "konferenz-mikrofon",
+            "konferenz-kamera",
+            "konferenz-bildschirm",
+            "konferenz-verlassen",
+        ):
+            self.assertIn(f'id="{kennung}"', html)
         self.assertIn("livekit-client.umd.min.js", html)
-        self.assertIn("anruf-seite.js", html)
-        self.assertIn("{% url 'anruf_start' %}", html)
-        self.assertIn("{% url 'anruf_annehmen' %}", html)
+        self.assertIn("konferenz.js", html)
+        self.assertIn("json_script", html)
+        self.assertNotIn("Anruf beenden", html)
+        self.assertNotIn("beenden_url", html)
 
-    def test_anrufseite_js_nutzt_turn(self):
-        js = (self.WURZEL / "static" / "intern" / "js" / "anruf-seite.js").read_text(
+    def test_konferenz_js_nutzt_turn_und_bildschirm(self):
+        js = (self.WURZEL / "static" / "intern" / "js" / "konferenz.js").read_text(
             encoding="utf-8"
         )
-        self.assertIn("rtcConfig", js)
-        self.assertIn("ice_servers", js)
+        for teil in (
+            "rtcConfig",
+            "ice_servers",
+            "setScreenShareEnabled",
+            "getDisplayMedia",
+            "konferenz-bildschirm",
+        ):
+            self.assertIn(teil, js)
 
-    def test_sidebar_und_base(self):
+    def test_kein_globaler_anruf_mehr(self):
+        for name in ("anruf.html", "_anruf_popup.html"):
+            self.assertFalse((self.WURZEL / "templates" / name).exists())
+        for name in ("anruf.js", "anruf-seite.js"):
+            self.assertFalse(
+                (self.WURZEL / "static" / "intern" / "js" / name).exists()
+            )
         sidebar = self._lies("sidebar.html")
-        self.assertIn("video_bereit", sidebar)
-        self.assertIn("{% url 'anruf_start' %}", sidebar)
-        self.assertIn('{% symbol "anruf"', sidebar)
+        self.assertNotIn("anruf_start", sidebar)
+        self.assertNotIn("Anruf", sidebar)
         base = self._lies("base.html")
-        self.assertIn("_anruf_popup.html", base)
-        self.assertIn("anruf.js", base)
-        self.assertIn("video_bereit", base)
-
-    def test_popup_rendert(self):
-        html = render_to_string("_anruf_popup.html")
-        self.assertIn("Eingehender Anruf", html)
-        self.assertIn("Annehmen", html)
-        self.assertIn("Ablehnen", html)
+        self.assertNotIn("anruf.js", base)
+        self.assertNotIn("_anruf_popup.html", base)
 
 
-class AnrufVendorTest(SimpleTestCase):
+class LiveKitVendorTest(SimpleTestCase):
     """Das eingecheckte LiveKit-Bundle bleibt lauffähig und ohne Quellkarte."""
 
     PFAD = Path(__file__).parent / "static" / "intern" / "vendor" / "livekit-client.umd.min.js"

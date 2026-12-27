@@ -480,8 +480,8 @@ GRUPPEN: tuple[Gruppe, ...] = (
     Gruppe(
         id="video",
         titel="Videokonferenz (LiveKit)",
-        hinweis="Anrufe zwischen Mitgliedern mit geöffnetem Portal; die Medien "
-        "laufen über einen externen LiveKit-Dienst",
+        hinweis="Konferenzen in Foren: Wer das Forum lesen darf, kann über dessen "
+        "Konferenz-Button beitreten; die Medien laufen über einen externen LiveKit-Dienst",
         keys=(),
         praefixe=("VIDEO_",),
     ),

@@ -7,6 +7,20 @@ folgen [semantischer Versionierung](https://semver.org/lang/de/). Ein Eintrag sa
 drei Sätzen, *was* sich ändert — wie es dazu kam, steht im Commit. Wie eine Auslieferung
 freigegeben wird (Sammelabschnitt umbenennen, committen, taggen), steht in `INSTALL.md`.
 
+## Unveröffentlicht
+
+### Hinzugefügt
+
+- Videokonferenz: Jedes Forum hat eine eigene, immer beitretbare Konferenz. Der Button „Konferenz“ neben dem Forums-Titel zeigt die Zahl der aktiven Teilnehmer und nennt sie im Tooltip; beitreten können nur Mitglieder, die das Forum lesen dürfen. Im Raum gibt es Mikrofon, Kamera, Bildschirm teilen und Verlassen.
+
+### Geändert
+
+- Videokonferenz: Die Teilnehmerliste wird beim Verlassen sofort und sonst nach zwei Minuten ohne Verbindung gelöscht; die Datenschutzerklärung beschreibt die forengebundenen Konferenzen und diese Löschung.
+
+### Entfernt
+
+- Videokonferenz: Der bisherige portalweite Eintrag „Anruf“ in der Seitenleiste mit Klingel-Popup, Klingelton und globaler Statusabfrage ist entfernt. Die Seite `/intern/anruf/` und ihre Endpunkte gibt es nicht mehr.
+
 ## v1.2.10 — 2026-12-20
 
 ### Hinzugefügt

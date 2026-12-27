@@ -97,7 +97,8 @@ def _project_meta_berechnen(request):
         )
         result["notify_poll_ms"] = get_config_int("NOTIFY_POLL_MS", 10000)
         result["notify_dismiss_ms"] = get_config_int("NOTIFY_DISMISS_MS", 6000)
-        # Nur bei vollständiger LiveKit-Konfiguration erscheinen Sidebar-Button,
-        # Popup und Poll; der Konfigurationszugriff ist pro Anfrage gepuffert.
+        # Nur bei vollständiger LiveKit-Konfiguration erscheint der
+        # Konferenz-Button in den Foren; der Konfigurationszugriff ist pro
+        # Anfrage gepuffert.
         result["video_bereit"] = is_video_configured()
     return result

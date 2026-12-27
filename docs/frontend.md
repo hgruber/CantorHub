@@ -329,7 +329,7 @@ pill and circle forms. A new value is a decision, not a local measurement.
 
 **Page geometry** is one left axis — the sidebar edge — with capped widths, carried by the
 `--page-max` custom property that the page class sets on `.app-main`: lists, the forum list, the
-calendar, the gallery, the forum search and the video call at `--content-max` (1400 px); detail
+calendar, the gallery, the forum search and the conference room at `--content-max` (1400 px); detail
 pages, the configuration and the release notes at 1100 px; article view, article editor and the
 forum detail page `/intern/forum/<id>/` at 824 px (720 px of text plus its padding). Nothing is
 centred, so the left edge does not move when a list opens a detail page; on a 1920 px screen the
@@ -555,8 +555,8 @@ pages. A new page with a map has to include that partial, otherwise `L` is undef
 
 Leaflet, Dropzone, SortableJS and LiveKit's `livekit-client` are served from
 `intern/static/intern/vendor/` at a fixed version rather than from unpkg/jsdelivr/cdnjs. The
-first three are global; `livekit-client.umd.min.js` (2.26.3) is loaded only on the call page in
-the room state. The CDN files used to block the first
+first three are global; `livekit-client.umd.min.js` (2.26.3) is loaded only on the conference
+room page. The CDN files used to block the first
 paint of every page behind a foreign connection, `dropzone@5` and `sortablejs@latest` were
 redirects with a short cache lifetime, and every visit handed a member's IP to a third party —
 which the privacy policy now rules out in „Sichtbarkeit Deiner Daten im Portal". Under
@@ -776,28 +776,33 @@ date. `ChangelogTest` guards the same file for the `update` hook; `Auslieferunge
 cross-checks the two decompositions and keeps every entry to three sentences, so neither the
 duplicate patterns nor the writing rule can drift apart silently.
 
-## Video call („Anruf“)
+## Video conference („Konferenz“ in forums)
 
-`sidebar.html` offers the **Anruf** entry right after „Forum“ — as a POST form, not a link:
-starting a call is a state change, and one click starts it or joins the running one. It is
-rendered only when `video_bereit` is set (`config/context_processors.py` →
-`get_video_zugang()`); `intern.js` marks the button active through its `data-path`.
+A conference belongs to a forum and is entered only through its button. `forum.html` overrides
+`topbar_after` with a POST form to `/intern/forum/<id>/konferenz/`, rendered only when
+`video_bereit` is set (`config/context_processors.py` → `get_video_zugang()`). Its label is
+`Konferenz (N)` (active participants of this forum, computed in `views/forums.py`); the `title`
+tooltip lists their names. There is no sidebar entry, no global poll, no popup and no ringtone.
 
-`anruf.js` runs on every authenticated page, polls `/intern/anruf/status/` every 5 s and shows
-the incoming-call `<dialog class="app-dialog anruf-popup">` (from `_anruf_popup.html`, included
-by `base.html`) with a Web Audio ringtone. The poll deliberately does not pause while the tab is
-hidden; browsers still throttle background timers and block audio without a gesture, so the tone
-is best effort. Esc means „später“ (the popup does not return for this call); „Ablehnen“ stores
-`abgelehnt`; the sidebar remains the way back in. `notify.js` is unchanged and independent.
+The room page `konferenz.html` is reached after the button entry. It loads
+`livekit-client.umd.min.js` (only there) plus `konferenz.js` and `json_script` client data. The
+page has a large area `#konferenz-bildschirme` for shared screens, a grid
+`#konferenz-kacheln` for camera tiles (`minmax(min(100%, 200px), 1fr)`; stage `--video-bg`,
+name overlay `--video-text`) and a sticky control bar with exactly four buttons: Mikrofon,
+Kamera, Bildschirm (hidden unless `getDisplayMedia` exists, i.e. on phones/tablets) and
+Verlassen; a conditional **Ton einschalten** fallback appears only when the browser blocks
+audio. The toggles carry `aria-pressed` (icon swap via `.konferenz-icon-an/-aus`, active state
+tinted with `--brand`/`--brand-text`); the bar wraps and gets 44 px touch targets under
+`pointer: coarse`. Camera starts off, microphone on, screen share off.
 
-The call page `anruf.html` has three states: start, join, and the room with
-`livekit-client.umd.min.js` (loaded only there) plus `anruf-seite.js`. Tiles are a CSS grid with
-`minmax(min(100%, 240px), 1fr)`; the stage uses `--video-bg`, the name overlay `--video-text`;
-the control bar wraps and gets 44 px touch targets under `pointer: coarse`. Camera starts off,
-microphone on. When `VIDEO_TURN_*` is configured, the page JSON carries `ice_servers` and
-`anruf-seite.js` passes them as `rtcConfig.iceServers`; ICE still tries the direct path first
-and uses the relay only when needed. See `docs/video.md` for the state machine and the external
-LiveKit service.
+`konferenz.js` renders one camera tile per participant and a large tile per
+`screen_share` track, toggles the devices, calls
+`localParticipant.setScreenShareEnabled()`, sends the 10 s heartbeat to
+`/intern/forum/<id>/konferenz/ping/` and returns to the forum on leave, disconnect or revoked
+access. When `VIDEO_TURN_*` is configured, the page JSON carries `ice_servers` and
+`konferenz.js` passes them as `rtcConfig.iceServers`; ICE still tries the direct path first
+and uses the relay only when needed. See `docs/video.md` for endpoints and the external
+LiveKit service; `notify.js` is unchanged and independent.
 
 ## The filter builder
 

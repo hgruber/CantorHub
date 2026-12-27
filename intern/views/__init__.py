@@ -1,6 +1,5 @@
 from .abstimmung import *
 from .aenderungen import *
-from .anruf import *
 from .auth import *
 from .auftritte import *
 from .artikel import *
@@ -14,6 +13,7 @@ from .files import *
 from .folders import *
 from .forums import *
 from .karte import *
+from .konferenz import *
 from .konfiguration import *
 from .media import *
 from .mitglieder import *

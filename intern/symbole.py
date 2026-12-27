@@ -146,7 +146,7 @@ SYMBOLE = {
         '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     ),
     "anruf": (
-        "Anruf, Videokonferenz",
+        "Videokonferenz",
         '<path d="M23 7l-7 5 7 5V7z"/>'
         '<rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>',
     ),
@@ -176,8 +176,21 @@ SYMBOLE = {
         '<circle cx="12" cy="13" r="4"/>'
         '<line x1="2" y1="2" x2="22" y2="22"/>',
     ),
+    "bildschirm": (
+        "Bildschirm teilen",
+        '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>'
+        '<line x1="8" y1="21" x2="16" y2="21"/>'
+        '<line x1="12" y1="17" x2="12" y2="21"/>',
+    ),
+    "bildschirm-aus": (
+        "Bildschirm nicht teilen",
+        '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>'
+        '<line x1="8" y1="21" x2="16" y2="21"/>'
+        '<line x1="12" y1="17" x2="12" y2="21"/>'
+        '<line x1="2" y1="2" x2="22" y2="22"/>',
+    ),
     "auflegen": (
-        "Anruf beenden, verlassen",
+        "Konferenz verlassen",
         '<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45'
         ' 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2'
         ' 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67'

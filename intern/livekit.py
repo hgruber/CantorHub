@@ -75,6 +75,14 @@ def zugangstoken(
             "room": raum,
             "canPublish": True,
             "canSubscribe": True,
+            # Kamera, Mikrofon und Bildschirmfreigabe (inkl. mitgegebenem Ton)
+            # sind die einzigen erlaubten Quellen.
+            "canPublishSources": [
+                "camera",
+                "microphone",
+                "screen_share",
+                "screen_share_audio",
+            ],
         },
     }
     kodiert = ".".join(

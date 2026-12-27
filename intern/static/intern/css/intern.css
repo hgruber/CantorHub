@@ -9443,52 +9443,48 @@ button.tag:focus-visible {
     background: var(--bg-app);
 }
 
-/* === Videoanruf === */
-.anruf-start-form { margin: 0; }
-.anruf-ton[hidden] { display: none; }
+/* === Foren-Konferenz === */
+.forum-konferenz-form { margin: 0; display: flex; flex-shrink: 0; }
+.forum-konferenz-btn { flex-shrink: 0; }
+.forum-konferenz-btn .toolicon { color: var(--brand-text); }
 
-.anruf-popup { max-width: min(420px, calc(100vw - 32px)); }
-.anruf-popup-info { color: var(--t3); font-size: var(--fs-sm); }
-
-.anruf-seite {
+.konferenz-seite {
     display: flex;
     flex-direction: column;
     gap: 16px;
     max-width: var(--content-max);
     padding: 20px 24px 32px;
 }
-.anruf-karte {
-    max-width: 640px;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    background: var(--bg-card);
-}
-.anruf-karte h2,
-.anruf-kopf h2 { margin: 0 0 8px; font-size: var(--fs-md); }
-.anruf-kopf h2 { margin-bottom: 4px; }
+.konferenz-kopf h2 { margin: 0 0 4px; font-size: var(--fs-md); }
+.konferenz-kopf .meta { margin: 0; }
 
-.anruf-raum { display: flex; flex-direction: column; gap: 12px; }
-.anruf-kacheln {
+.konferenz-bildschirme {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    grid-template-columns: 1fr;
     gap: 12px;
 }
-.anruf-kachel {
+.konferenz-bildschirme[hidden] { display: none; }
+.konferenz-kacheln {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+}
+.konferenz-kachel {
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: var(--r-lg);
     background: var(--video-bg);
 }
-.anruf-kachel video {
+.konferenz-kachel video {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-.anruf-kachel-ich video { transform: scaleX(-1); }
-.anruf-kachel-name {
+.konferenz-kachel-bildschirm video { object-fit: contain; }
+.konferenz-kachel-kamera.konferenz-kachel-ich video { transform: scaleX(-1); }
+.konferenz-kachel-name {
     position: absolute;
     left: 8px;
     bottom: 8px;
@@ -9498,9 +9494,9 @@ button.tag:focus-visible {
     color: var(--video-text);
     font-size: var(--fs-xs);
 }
-.anruf-audio { display: none; }
+.konferenz-audio { display: none; }
 
-.anruf-hinweis {
+.konferenz-hinweis {
     margin: 0;
     padding: 8px 12px;
     border: 1px solid var(--border);
@@ -9508,7 +9504,8 @@ button.tag:focus-visible {
     background: var(--bg-card);
     color: var(--t2);
 }
-.anruf-leiste {
+.konferenz-ton[hidden] { display: none; }
+.konferenz-leiste {
     position: sticky;
     bottom: 0;
     display: flex;
@@ -9517,14 +9514,22 @@ button.tag:focus-visible {
     padding: 12px 0;
     background: var(--bg-app);
 }
-.anruf-geraet .anruf-icon-aus { display: none; }
-.anruf-geraet[aria-pressed="false"] .anruf-icon-an { display: none; }
-.anruf-geraet[aria-pressed="false"] .anruf-icon-aus { display: inline; }
+.konferenz-geraet .konferenz-icon-aus { display: none; }
+.konferenz-geraet[aria-pressed="false"] .konferenz-icon-an { display: none; }
+.konferenz-geraet[aria-pressed="false"] .konferenz-icon-aus { display: inline; }
+.konferenz-geraet[aria-pressed="true"] {
+    border-color: var(--brand-text);
+    color: var(--brand-text);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+}
 
 @media (pointer: coarse) {
-    .anruf-leiste .btn { min-height: 44px; }
+    .konferenz-leiste .btn { min-height: 44px; }
+    .forum-konferenz-btn { min-height: 40px; }
 }
 
 @media (max-width: 640px) {
-    .anruf-seite { padding: 16px; }
+    .konferenz-seite { padding: 16px; }
+    /* Auf dem Handy bleibt Symbol + Zahl; der Seitentitel behält Platz. */
+    .forum-konferenz-text { display: none; }
 }

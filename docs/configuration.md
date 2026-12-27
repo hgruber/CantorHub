@@ -19,10 +19,10 @@ Defaults are seeded on `post_migrate` from `_CONFIG_DEFAULTS` in `intern/apps.py
 - `EJABBERD_API_TIMEOUT` (timeout of ejabberd REST API calls in seconds, default `10`)
 - `EJABBERD_BOT_RESCAN_SECONDS` (interval at which the bot rescans for new forums, default `60`)
 - `EJABBERD_BOT_RELAY_SECONDS` (interval at which the bot relays forum→MUC and reactions, default `3`)
-- `VIDEO_AKTIV` (`1`/`0`, **default `0`**) — master switch of the video call feature in the
-  sidebar. It only becomes visible once `VIDEO_URL`, `VIDEO_API_KEY` and `VIDEO_API_SECRET`
+- `VIDEO_AKTIV` (`1`/`0`, **default `0`**) — master switch of video conferences in forums.
+  The forum button only becomes visible once `VIDEO_URL`, `VIDEO_API_KEY` and `VIDEO_API_SECRET`
   are all set as well (`app_settings.get_video_zugang()`); with the switch off or an
-  incomplete triplet, the page and its endpoints answer `404`
+  incomplete triplet, the button is absent and the endpoints answer `404`
 - `VIDEO_URL` — public WebSocket address of the external LiveKit service (`wss://…`; an
   `https://` value is converted). `VIDEO_API_KEY`/`VIDEO_API_SECRET` must match the
   `keys:` entry of that service. The secret is masked in the audit log (the `SECRET` marker
@@ -225,8 +225,8 @@ computed in `intern/konfig_gruppen.py` and therefore DB-free and testable
   no gig reminder — that an operator should not have to discover them in production. The
   conditions mirror `app_settings.is_email_configured()` and `is_ejabberd_configured()`
   exactly, including that XMPP needs *both* keys; two tests hold the two definitions
-  together, and a third forbids a key from being a defect and a notice at once. Video calls
-  are deliberately **not** in `DIENSTE`: the feature is off by default and a blank
+  together, and a third forbids a key from being a defect and a notice at once. Video
+  conferences are deliberately **not** in `DIENSTE`: the feature is off by default and a blank
   `VIDEO_*` triplet is its documented off state, so an installation without a media
   service is not warned.
 

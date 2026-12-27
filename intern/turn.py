@@ -2,7 +2,7 @@
 
 Der coturn läuft als eigener kleiner Dienst, nicht im Portalcontainer. CantorHub
 kennt nur das Shared Secret (`VIDEO_TURN_SECRET`) und leitet daraus pro Mitglied
-und Anruf ein Paar aus Benutzername und Kennwort ab. Das Secret selbst verlässt
+und Konferenz ein Paar aus Benutzername und Kennwort ab. Das Secret selbst verlässt
 den Server nie.
 
 coturn-Format: Benutzername ist ein Unix-Zeitstempel (Ablauf), optional gefolgt
@@ -15,7 +15,7 @@ import hashlib
 import hmac
 from urllib.parse import urlsplit
 
-# Gültigkeit der Zugangsdaten. Sie werden beim Öffnen der Anrufseite erzeugt;
+# Gültigkeit der Zugangsdaten. Sie werden beim Öffnen der Raumseite erzeugt;
 # eine spätere ICE-Neuverhandlung nach einem langen Gespräch braucht noch
 # gültige Werte. Zwei Stunden entsprechen der Laufzeit des LiveKit-Tokens.
 DEFAULT_TTL_SEKUNDEN = 2 * 60 * 60

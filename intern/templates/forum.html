@@ -1,6 +1,19 @@
 {% extends 'base.html' %}
 {% load ui_tags %}
 {% load static %}
+{% block topbar_after %}
+{% if video_bereit %}
+<form method="post" action="{% url 'forum_konferenz_beitreten' forum=forum %}" class="forum-konferenz-form">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondary btn-sm forum-konferenz-btn"
+            title="{% if konferenz_namen %}Aktiv: {{ konferenz_namen }}{% else %}Gerade ist niemand in der Konferenz{% endif %}"
+            aria-label="Konferenz ({{ konferenz_anzahl }}){% if konferenz_namen %}: {{ konferenz_namen }}{% endif %}">
+        {% symbol "anruf" class="toolicon" %}
+        <span><span class="forum-konferenz-text">Konferenz </span>({{ konferenz_anzahl }})</span>
+    </button>
+</form>
+{% endif %}
+{% endblock %}
 {% block topbar_icon %}{% if bild_url %}<img class="topbar-icon topbar-icon-bild" src="{{ bild_url }}" alt="">{% else %}{% symbol "forum" class="topbar-icon" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="forum-layout"

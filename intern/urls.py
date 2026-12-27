@@ -96,15 +96,27 @@ urlpatterns = [
     path("forum/<int:forum>/reaktivieren/", views.forum_reaktivieren, name="forum_reaktivieren"),
     path("forum/<int:forum>/invite/<int:user_id>/", views.forum_invite, name="forum_invite"),
     path("forum/<int:forum>/more/", views.forum_more, name="forum_more"),
-    # Videoanruf: Klingeln, Beitreten und der LiveKit-Zugang
-    path("anruf/", views.anruf_seite, name="anruf_seite"),
-    path("anruf/start/", views.anruf_start, name="anruf_start"),
-    path("anruf/status/", views.anruf_status, name="anruf_status"),
-    path("anruf/annehmen/", views.anruf_annehmen, name="anruf_annehmen"),
-    path("anruf/ablehnen/", views.anruf_ablehnen, name="anruf_ablehnen"),
-    path("anruf/verlassen/", views.anruf_verlassen, name="anruf_verlassen"),
-    path("anruf/beenden/", views.anruf_beenden, name="anruf_beenden"),
-    path("anruf/ping/", views.anruf_ping, name="anruf_ping"),
+    # Foren-Konferenz: Beitritt über den Button, Raum und Heartbeat
+    path(
+        "forum/<int:forum>/konferenz/",
+        views.forum_konferenz_beitreten,
+        name="forum_konferenz_beitreten",
+    ),
+    path(
+        "forum/<int:forum>/konferenz/raum/",
+        views.forum_konferenz_raum,
+        name="forum_konferenz_raum",
+    ),
+    path(
+        "forum/<int:forum>/konferenz/ping/",
+        views.forum_konferenz_ping,
+        name="forum_konferenz_ping",
+    ),
+    path(
+        "forum/<int:forum>/konferenz/verlassen/",
+        views.forum_konferenz_verlassen,
+        name="forum_konferenz_verlassen",
+    ),
     path("forum/<int:forum>/send/", views.forum_send, name="forum_send"),
     path("forum/<int:forum>/react/", views.forum_react, name="forum_react"),
     path("forum/<int:forum>/reactions/", views.forum_reactions, name="forum_reactions"),

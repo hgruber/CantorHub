@@ -17,7 +17,9 @@ restricted to the listed groups; no row = open. `_forum_access(user, forum_id)` 
 `_hidden_forum_ids(user)` in `views/forums.py` mirror `_artikel_access` — holders of
 `manage_forum_permissions` always have access. Enforcement covers the forum list/search,
 detail/poll/more/send views (403 for non-readers), and the notification bubbles in
-`views/notify.py` (restricted Forum/Mitteilung entries are dropped per user).
+`views/notify.py` (restricted Forum/Mitteilung entries are dropped per user). The same rule
+governs a forum's video conference (`views/konferenz.py`, `docs/video.md`): readers see the
+„Konferenz“ button and may join, non-readers get 403 on every conference endpoint.
 
 Because each forum is also an XMPP MUC room, the restriction is synced to ejabberd so it can't be
 bypassed in an XMPP client: saving permissions runs `_reconcile_forum_muc` (removes non-reader

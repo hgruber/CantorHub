@@ -1,0 +1,22 @@
+== Konferenz im Forum ==
+Eine Videokonferenz gehört zu einem Forum. Teilnehmen dürfen alle, die das Forum lesen dürfen — so bleiben geschlossene Gruppen geschlossen. Es klingelt nirgendwo und niemand wird gerufen: Wer dabei sein will, öffnet das Forum und tritt über den Button bei.
+
+=== Beitreten ===
+# Öffne das Forum, in dem die Konferenz stattfinden soll.
+# Tippe oben auf {symbol:anruf} '''Konferenz (… )'''. In Klammern steht, wie viele Personen gerade dabei sind; fährst Du mit der Maus darüber, siehst Du ihre Namen.
+# Du bist sofort im Raum. Erlaube dem Browser den Zugriff auf Mikrofon und Kamera, wenn Du gefragt wirst. Das Mikrofon ist zu Beginn an, die Kamera aus.
+
+% Wer die Raumadresse direkt aufruft, ohne den Button benutzt zu haben, landet wieder im Forum. Ein weitergegebener Link führt niemanden hinein.
+
+=== Im Raum ===
+* {symbol:mikrofon} '''Mikrofon''' schaltet Dein Mikrofon stumm und wieder an.
+* {symbol:kamera} '''Kamera''' schaltet Dein Bild ein und aus.
+* {symbol:bildschirm} '''Bildschirm''' teilt Deinen Bildschirm mit den anderen und beendet das Teilen wieder. Auf Handys und Tablets gibt es diesen Knopf nicht.
+* {symbol:auflegen} '''Verlassen''' beendet Deine Teilnahme und bringt Dich zurück ins Forum.
+
+Wenn Dein Browser den Ton noch nicht abspielt, erscheint zusätzlich '''Ton einschalten'''.
+
+Dein eigenes Kamerabild ist gespiegelt, damit es sich wie ein Spiegel anfühlt. Die Namen stehen unten links in den Kacheln; ein geteilter Bildschirm erscheint groß über den Kamerabildern.
+
+=== Datenschutz ===
+Bild und Ton werden nur an die Teilnehmer des Forums und an den Medien-Server des Vereins übertragen. Kamera, Mikrofon und Bildschirm schaltest Du selbst ein, und die Konferenz wird nicht aufgezeichnet. Die Teilnehmerliste speichert das Portal nur für die Dauer der Teilnahme und löscht sie beim Verlassen sofort, sonst spätestens nach zwei Minuten ohne Verbindung.

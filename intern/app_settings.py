@@ -246,8 +246,8 @@ def get_video_turn_zugang(user_id, jetzt):
     """ICE-Server für den coturn, oder eine leere Liste.
 
     Ohne ``VIDEO_TURN_URL`` und ``VIDEO_TURN_SECRET`` gibt es keinen TURN; die
-    Anrufe funktionieren dann nur direkt. Das Secret bleibt auf dem Server, im
-    Browser landet nur das kurzlebige, pro Mitglied erzeugte Paar.
+    Konferenzen funktionieren dann nur direkt. Das Secret bleibt auf dem Server,
+    im Browser landet nur das kurzlebige, pro Mitglied erzeugte Paar.
     """
     from intern.turn import (
         DEFAULT_TTL_SEKUNDEN,

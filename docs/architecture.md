@@ -77,10 +77,10 @@ The dev branch (`runserver 0.0.0.0:8001`) stays open deliberately.
   is never sent to OSM.
 - `/admin/` — Django admin
 - `/intern/*` — all authenticated views (`intern/urls.py`)
-- `/intern/anruf/*` — video call state and the LiveKit token (login required, no permission
-  codename). Ringing is a 5 s HTTP poll; the media goes directly from the browser to an
-  external LiveKit service over WebSocket/UDP, so nginx and gunicorn never proxy WebRTC.
-  See `video.md`.
+- `/intern/forum/<id>/konferenz/*` — a forum's video conference: button entry, room page,
+  10 s heartbeat and leave (login required, access follows the forum's read permission;
+  `docs/video.md`). The media goes directly from the browser to an external LiveKit service
+  over WebSocket/UDP, so nginx and gunicorn never proxy WebRTC.
 - `/intern/changelog/` — the release notes from `CHANGELOG.md` (`auslieferungen` in
   `views/auslieferungen.py`, `perm_or_home` with `manage_user_permissions` or `manage_folder_permissions`); the version
   line in the sidebar footer is shown to everyone and links here under the same rights only,

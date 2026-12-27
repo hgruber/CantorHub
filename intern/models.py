@@ -349,6 +349,9 @@ class Forum(models.Model):
     bild = FilerFileField(null=True, blank=True, on_delete=models.SET_NULL, related_name="forum_bild")
     aktiv = models.BooleanField(default=True)
     xmpp_muc_jid = models.CharField(max_length=255, null=True, blank=True, unique=True)
+    # Unratbarer LiveKit-Raumname der Foren-Konferenz; die Teilnahme hängt an
+    # den Leserechten des Forums (ForumPermission), nicht an einem eigenen Recht.
+    konferenz_raum = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     objects = ForumQuerySet.as_manager()
 
     class Meta:
@@ -1029,69 +1032,41 @@ class ChangeLog(models.Model):
         ]
 
 
-class Anruf(models.Model):
-    """Ein Videoanruf; höchstens einer ist gleichzeitig aktiv.
+class ForumKonferenzTeilnehmer(models.Model):
+    """Wer der Konferenz eines Forums gerade beigetreten ist.
 
-    Die Medien laufen nicht über CantorHub, sondern über einen externen
-    LiveKit-Dienst. Hier stehen nur Klingel- und Raumzustand: wer gerufen hat,
-    wann es losging, wann es endete und der unratbare Raumname.
+    Die Zeile entsteht über den Konferenz-Button im Forum und wird von der
+    Raumseite per Heartbeat (``zuletzt_gesehen``) am Leben gehalten. Beim
+    Verlassen verschwindet sie sofort, sonst räumt sie die Stillezeit auf —
+    eine Historie gibt es nicht.
     """
 
-    raum = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    gestartet_von = models.ForeignKey(
-        "User", null=True, on_delete=models.SET_NULL, related_name="gestartete_anrufe"
+    forum = models.ForeignKey(
+        "Forum", on_delete=models.CASCADE, related_name="konferenz_teilnehmer"
     )
-    gestartet_am = models.DateTimeField(default=timezone.now)
-    beendet_am = models.DateTimeField(null=True, blank=True)
-    # DB-Riegel für „höchstens ein aktiver Anruf": 1 = aktiv, NULL = beendet.
-    # MySQL und SQLite erlauben mehrere NULLs, aber nur ein 1. Damit kann auch
-    # ein gleichzeitiger Doppelstart keinen zweiten Anruf anlegen.
-    aktiv = models.PositiveSmallIntegerField(
-        null=True, unique=True, default=None, editable=False
-    )
-
-    class Meta:
-        verbose_name = "Anruf"
-        verbose_name_plural = "Anrufe"
-        ordering = ("-gestartet_am",)
-
-    def __str__(self):
-        return f"Anruf {self.pk} ({'läuft' if self.aktiv else 'beendet'})"
-
-
-class AnrufTeilnehmer(models.Model):
-    """Wie ein Mitglied auf einen Anruf geantwortet hat.
-
-    Eine fehlende Zeile heißt: es klingelt noch. ``abgelehnt`` und ``verlassen``
-    sind nicht endgültig — ein späteres Starten oder Annehmen setzt den Status
-    wieder auf ``angenommen``.
-    """
-
-    class Status(models.TextChoices):
-        ANGENOMMEN = "angenommen", "angenommen"
-        ABGELEHNT = "abgelehnt", "abgelehnt"
-        VERLASSEN = "verlassen", "verlassen"
-
-    anruf = models.ForeignKey(Anruf, on_delete=models.CASCADE, related_name="teilnehmer")
     user = models.ForeignKey(
-        "User", on_delete=models.CASCADE, related_name="anruf_teilnahmen"
+        "User", on_delete=models.CASCADE, related_name="forum_konferenz_teilnahmen"
     )
-    status = models.CharField(max_length=10, choices=Status.choices)
     beigetreten_am = models.DateTimeField(default=timezone.now)
-    # Kein auto_now: der Heartbeat der Anrufseite schreibt per .update(), und
-    # die Aufräumlogik übergibt „jetzt" selbst.
-    zuletzt_gesehen = models.DateTimeField(null=True, blank=True)
+    # Kein auto_now: der Heartbeat schreibt per .update(), und die Views
+    # übergeben „jetzt" selbst.
+    zuletzt_gesehen = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        verbose_name = "Anrufteilnahme"
-        verbose_name_plural = "Anrufteilnahmen"
+        verbose_name = "Konferenzteilnahme"
+        verbose_name_plural = "Konferenzteilnahmen"
         ordering = ("id",)
         constraints = [
             models.UniqueConstraint(
-                fields=("anruf", "user"), name="uniq_anruf_teilnehmer"
+                fields=("forum", "user"), name="uniq_forum_konferenz_teilnehmer"
             )
         ]
-        indexes = [models.Index(fields=("anruf", "status"))]
+        indexes = [
+            models.Index(
+                fields=("forum", "zuletzt_gesehen"),
+                name="forum_konferenz_zuletzt_idx",
+            )
+        ]
 
     def __str__(self):
-        return f"{self.user} in Anruf {self.anruf_id}: {self.status}"
+        return f"{self.user} in Konferenz {self.forum_id}"

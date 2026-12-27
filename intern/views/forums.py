@@ -24,6 +24,7 @@ from intern.app_settings import (
     get_from_email,
     is_ejabberd_configured,
     is_email_configured,
+    is_video_configured,
     konfiguration_gepuffert,
 )
 from intern.forum_gelesen import (
@@ -51,6 +52,7 @@ from ..tables import ForumTabelle
 from ._auswahl import chip_eintraege
 from ._decorators import tabellenzustand
 from ._tabelle import tabellenseite
+from .konferenz import konferenz_namen
 
 __all__ = [
     "forum_list",
@@ -349,32 +351,33 @@ def forum_view(request, forum):
         else None
     )
     forum_obj = Forum.objects.select_related("bild").get(id=forum)
-    return render(
-        request,
-        "forum.html",
-        {
-            "seitentitel": f"Forum: {forum_obj.thema}",
-            # Nur dann bietet der Composer die Markierung „wichtig" an.
-            "forum_wichtig_aktiv": get_config_bool("FORUM_WICHTIG_MAIL_AKTIV", False),
-            # Das Forenbild ersetzt in der Topbar das allgemeine Symbol.
-            "bild_url": avatar_vorschau_url(forum_obj.bild),
-            "forum": forum,
-            "last_id": last_id,
-            "oldest_id": oldest_id,
-            "messages": messages,
-            "trenner_nach": trenner_nach,
-            # Für die Sentinel-Kette von forum_more: ohne Lesestand wird 0 gereicht.
-            "alt_bis_id": alt_bis_id or 0,
-            "upload_content": True,
-            "upload_folder_id": folders.forum(),
-            "upload_folder_name": folders.FORENBILDER,
-            "up": "forum_list",
-            "edit": "forum_edit" if request.user.has_perm("intern.change_forum") else None,
-            "history": "forum_aenderungen" if request.user.has_perm("intern.change_forum") else None,
-            "permissions_url": permissions_url,
-            "id": forum,
-        },
-    )
+    kontext = {
+        "seitentitel": f"Forum: {forum_obj.thema}",
+        # Nur dann bietet der Composer die Markierung „wichtig" an.
+        "forum_wichtig_aktiv": get_config_bool("FORUM_WICHTIG_MAIL_AKTIV", False),
+        # Das Forenbild ersetzt in der Topbar das allgemeine Symbol.
+        "bild_url": avatar_vorschau_url(forum_obj.bild),
+        "forum": forum,
+        "last_id": last_id,
+        "oldest_id": oldest_id,
+        "messages": messages,
+        "trenner_nach": trenner_nach,
+        # Für die Sentinel-Kette von forum_more: ohne Lesestand wird 0 gereicht.
+        "alt_bis_id": alt_bis_id or 0,
+        "upload_content": True,
+        "upload_folder_id": folders.forum(),
+        "upload_folder_name": folders.FORENBILDER,
+        "up": "forum_list",
+        "edit": "forum_edit" if request.user.has_perm("intern.change_forum") else None,
+        "history": "forum_aenderungen" if request.user.has_perm("intern.change_forum") else None,
+        "permissions_url": permissions_url,
+        "id": forum,
+    }
+    if is_video_configured():
+        namen = konferenz_namen(forum_obj, timezone_now())
+        kontext["konferenz_anzahl"] = len(namen)
+        kontext["konferenz_namen"] = ", ".join(namen)
+    return render(request, "forum.html", kontext)
 
 
 @login_required

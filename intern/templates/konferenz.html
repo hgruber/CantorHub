@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load ui_tags static %}
+{% block topbar_icon %}{% symbol "anruf" class="topbar-icon" %}{% endblock %}
+{% block extra_js %}
+<script src="{% static 'intern/vendor/livekit-client.umd.min.js' %}" defer></script>
+<script src="{% static 'intern/js/konferenz.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="konferenz-seite" id="konferenz-raum">
+    <div class="konferenz-kopf">
+        <h2>{{ forum.thema }}</h2>
+        <p class="meta">Nur Mitglieder, die dieses Forum lesen dürfen, können an der
+           Konferenz teilnehmen. Kamera, Mikrofon und Bildschirm schaltest Du selbst
+           ein; aufgezeichnet wird nichts.</p>
+    </div>
+    <div class="konferenz-bildschirme" id="konferenz-bildschirme" hidden></div>
+    <div class="konferenz-kacheln" id="konferenz-kacheln"></div>
+    <p class="konferenz-hinweis" id="konferenz-hinweis" hidden></p>
+    <button type="button" class="btn btn-secondary konferenz-ton" id="konferenz-ton" hidden>
+        {% symbol "wiedergabe" class="toolicon" %}<span>Ton einschalten</span>
+    </button>
+    <div class="konferenz-leiste">
+        <button type="button" class="btn btn-secondary konferenz-geraet"
+                id="konferenz-mikrofon" aria-pressed="true"
+                title="Mikrofon ein- oder ausschalten">
+            <span class="konferenz-icon-an">{% symbol "mikrofon" class="toolicon" %}</span>
+            <span class="konferenz-icon-aus">{% symbol "mikrofon-aus" class="toolicon" %}</span>
+            <span class="konferenz-geraet-text">Mikrofon</span>
+        </button>
+        <button type="button" class="btn btn-secondary konferenz-geraet"
+                id="konferenz-kamera" aria-pressed="false"
+                title="Kamera ein- oder ausschalten">
+            <span class="konferenz-icon-an">{% symbol "kamera" class="toolicon" %}</span>
+            <span class="konferenz-icon-aus">{% symbol "kamera-aus" class="toolicon" %}</span>
+            <span class="konferenz-geraet-text">Kamera</span>
+        </button>
+        <button type="button" class="btn btn-secondary konferenz-geraet"
+                id="konferenz-bildschirm" aria-pressed="false" hidden
+                title="Bildschirm teilen">
+            <span class="konferenz-icon-an">{% symbol "bildschirm" class="toolicon" %}</span>
+            <span class="konferenz-icon-aus">{% symbol "bildschirm-aus" class="toolicon" %}</span>
+            <span class="konferenz-geraet-text">Bildschirm</span>
+        </button>
+        <button type="button" class="btn btn-danger" id="konferenz-verlassen"
+                title="Konferenz verlassen">
+            {% symbol "auflegen" class="toolicon" %}<span>Verlassen</span>
+        </button>
+    </div>
+    {{ konferenz_client_daten|json_script:"konferenz-client-daten" }}
+</div>
+{% endblock %}

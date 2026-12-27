@@ -17,12 +17,13 @@ this file tracks only what is still open.
 
 - **„Videokonferenzen": the media server is an operator duty** — the policy now says that
   picture and sound go to the participants and the association's media server, and that calls
-  are not recorded. The code neither stores nor records media and deletes call metadata after
-  seven days (at the next call start). Two things stay outside the code: the LiveKit service is
-  **not** part of the CantorHub image, so if it is not run by the association itself, the
-  wording and a data-processing agreement must cover that host; and the SFU decrypts the media
-  hop by hop (no end-to-end encryption), which the policy does not claim either way. The
-  seven-day deletion is `AUFBEWAHRUNG_TAGE` in `intern/anruf.py`. See `docs/video.md`.
+  are not recorded. The code neither stores nor records media and deletes participation metadata
+  immediately on leaving, otherwise after at most two minutes without a heartbeat
+  (`STILLE_SEKUNDEN` in `intern/konferenz.py`). Two things stay outside the code: the LiveKit
+  service is **not** part of the CantorHub image, so if it is not run by the association itself,
+  the wording and a data-processing agreement must cover that host; and the SFU decrypts the
+  media hop by hop (no end-to-end encryption), which the policy does not claim either way. See
+  `docs/video.md`.
 
 - **„Speicherdauer": a backup mirror keeps deleted data for a year** — `sicherung --loop`
   copies the whole database to `/data/sicherung/`, and the built-in Syncthing mirrors `/data`
